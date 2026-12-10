@@ -135,9 +135,11 @@ Treat zero as a valid value where the metric permits it and use `null` for unava
 
 ### Engineering job feeds
 
-`src/lib/server/jobs.ts` integrates public Greenhouse, Lever, Ashby, and Pinpoint boards. The shared contract in `src/lib/jobs.ts` keeps a stable employer-scoped ID, employer, title, location, inferred discipline and seniority, source timestamps, the published deadline when available, and the official application URL. Listing descriptions are rendered as text on the detail page. Only fields needed for discovery are sent to the client job list.
+`src/lib/employers.ts` is the shared catalogue for the directory and its integrated job sources. The directory covers 50 employers and 44 have on-site listings. The adapters use public Greenhouse, Lever, Ashby, and Pinpoint feeds plus selected public engineering and recruiting results from TalentBrew and iCIMS. The General Dynamics feed covers General Dynamics Mission Systems. The parent company and Lockheed Martin have direct careers links in the directory.
 
-Coverage lists each integrated employer and its last successful check. The service caches each board independently for 30 minutes. A failed refresh may use a labeled cached result for up to 24 hours. A board without usable data shows as unavailable. Omit postings with expired published deadlines. A confirmed removed role returns 404. Employer boards listed outside the integrated coverage remain direct references for finding other roles.
+The shared job contract in `src/lib/jobs.ts` keeps a stable employer-scoped ID, employer, title, location, inferred discipline and seniority, source timestamps, the published deadline when available, and the official application URL. Listing descriptions are rendered as text on the detail page. The careers page uses `/careers/jobs/search` for server-side filtering and 20-result pages. A listing that needs a detail fetch to check its deadline directs the reader to the posting.
+
+Coverage lists each integrated employer and its last successful check. The service caches boards independently for 30 minutes and limits concurrent board refreshes. A failed refresh may use a labeled cached result for up to 24 hours. A board without usable data shows as unavailable. Omit postings with expired published deadlines. A confirmed removed role returns 404. Employer boards listed outside the integrated coverage remain direct references for finding other roles.
 
 Use Node's `NODE_USE_ENV_PROXY=1` when testing the public feeds from a managed Cloud shell that supplies HTTP proxy settings. Launch the same Next.js application without that Cloud-specific flag on Vercel.
 

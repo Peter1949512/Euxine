@@ -3,16 +3,19 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CareerGuides } from "@/components/careers/career-guides";
 import { EmployerDirectory } from "@/components/careers/employer-directory";
+import { copyJobSearch } from "@/components/careers/job-presentation";
 import { JobsBoard } from "@/components/careers/jobs-board";
-import { getEngineeringJobs } from "@/lib/server/jobs";
 import styles from "./careers.module.css";
+import { searchEngineeringJobs } from "./job-search";
 
 export const metadata = {
   title: "Engineering Careers",
   description: "Find aerospace engineering jobs, explore employers, and practice for technical interviews.",
 };
 
-export default function CareersPage() {
+type CareersProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default function CareersPage({ searchParams }: CareersProps) {
   return (
     <div className={styles.careers}>
       <header className={styles.hero}>
@@ -30,7 +33,7 @@ export default function CareersPage() {
         <h2 id="find-jobs-heading">Engineering openings</h2>
         <p className={styles.sectionIntro}>Browse job details here and apply directly with the employer.</p>
         <Suspense fallback={<p className={styles.boardMessage} role="status">Checking employer job boards…</p>}>
-          <Openings />
+          <Openings searchParams={searchParams} />
         </Suspense>
       </section>
       <EmployerDirectory />
@@ -39,11 +42,15 @@ export default function CareersPage() {
   );
 }
 
-async function Openings() {
+async function Openings({ searchParams }: CareersProps) {
   await connection();
-  const { jobs, sources } = await getEngineeringJobs();
-  const listings = jobs.map(({ id, title, employer, location, seniority, discipline, postedAt, deadline }) => ({
-    id, title, employer, location, seniority, discipline, postedAt, deadline,
-  }));
-  return <JobsBoard listings={listings} sources={sources} />;
+  const input = await searchParams;
+  const search = copyJobSearch({
+    get(key) {
+      const value = input[key];
+      return (Array.isArray(value) ? value[0] : value) ?? null;
+    },
+  });
+  const result = await searchEngineeringJobs(search);
+  return <JobsBoard initialSearch={search.toString()} initialResult={result} />;
 }

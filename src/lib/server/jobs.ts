@@ -1,36 +1,33 @@
 import "server-only";
 
+import { employers, type PublicJobBoard } from "@/lib/employers";
 import type { EngineeringJob, EngineeringJobDetail, EngineeringJobFeed, JobSourceStatus } from "@/lib/jobs";
 
 import { cachedFeed, fetchJson } from "./cache";
+import { enterpriseBoards, getEnterpriseJobDetail, loadEnterpriseBoard, type EnterpriseBoard } from "./jobs-enterprise";
 import { cleanText, disciplineFor, expiredDeadline, object, officialUrl, plainDescription, publishedDeadline, seniorityFor, sourceTimestamp } from "./jobs-normalize";
 
-type Board = {
+type AtsBoard = {
   key: string;
   employer: string;
   careers: string;
-} & (
-  | { provider: "greenhouse"; customHost?: string }
-  | { provider: "lever" | "ashby" }
-  | { provider: "pinpoint"; tenant: string }
-);
+  slug: string;
+} & Exclude<PublicJobBoard, { provider: "enterprise" }>;
 
-const boards: readonly Board[] = [
-  { key: "astranis", employer: "Astranis", provider: "greenhouse", careers: "https://www.astranis.com/careers" },
-  { key: "astspacemobile", employer: "AST SpaceMobile", provider: "greenhouse", careers: "https://ast-science.com/company/careers/", customHost: "ast-science.com" },
-  { key: "blacksky", employer: "BlackSky", provider: "greenhouse", careers: "https://www.blacksky.com/careers/" },
-  { key: "electraaero", employer: "Electra", provider: "greenhouse", careers: "https://electra.aero/careers/" },
-  { key: "impulsespace", employer: "Impulse Space", provider: "pinpoint", tenant: "impulsespace.pinpointhq.com", careers: "https://www.impulsespace.com/careers" },
-  { key: "isaraerospace", employer: "Isar Aerospace", provider: "greenhouse", careers: "https://isaraerospace.com/career" },
-  { key: "loftorbital", employer: "Loft Orbital", provider: "lever", careers: "https://www.loftorbital.com/careers" },
-  { key: "planetlabs", employer: "Planet Labs", provider: "greenhouse", careers: "https://www.planet.com/company/careers/" },
-  { key: "relativity", employer: "Relativity Space", provider: "greenhouse", careers: "https://www.relativityspace.com/careers" },
-  { key: "rocketlab", employer: "Rocket Lab", provider: "greenhouse", careers: "https://rocketlabcorp.com/careers/" },
-  { key: "spacex", employer: "SpaceX", provider: "greenhouse", careers: "https://www.spacex.com/careers/" },
-  { key: "turion-space", employer: "Turion Space", provider: "ashby", careers: "https://www.turionspace.com/careers" },
-  { key: "vast", employer: "Vast", provider: "greenhouse", careers: "https://www.vastspace.com/careers" },
-];
+type Board = AtsBoard | EnterpriseBoard;
 
+const boards: readonly Board[] = employers.flatMap<Board>(({ key, name, careers, board }) => {
+  if (!board) return [];
+  if (board.provider === "enterprise") {
+    const config = enterpriseBoards.find((candidate) => candidate.key === key);
+    if (!config) throw new Error(`Missing enterprise recruiting configuration for ${key}`);
+    return [{ ...config, employer: name, careers }];
+  }
+  const slug = "slug" in board ? board.slug ?? key : key;
+  return [{ ...board, key, employer: name, careers, slug }];
+});
+
+const MAX_PARALLEL_BOARDS = 12;
 const BOARD_TTL = 30 * 60_000;
 const MAX_STALE_AGE = 24 * 60 * 60_000;
 const greenhouseHosts = ["boards.greenhouse.io", "job-boards.greenhouse.io", "boards.eu.greenhouse.io", "job-boards.eu.greenhouse.io"];
@@ -49,15 +46,15 @@ interface Posting {
   applyUrl: string;
 }
 
-function greenhouseFeed(board: Board) {
-  return `https://boards-api.greenhouse.io/v1/boards/${board.key}/jobs`;
+function greenhouseFeed(board: AtsBoard) {
+  return `https://boards-api.greenhouse.io/v1/boards/${board.slug}/jobs`;
 }
 
-function boardFeed(board: Board) {
+function boardFeed(board: AtsBoard) {
   switch (board.provider) {
     case "greenhouse": return greenhouseFeed(board);
-    case "lever": return `https://api.lever.co/v0/postings/${board.key}?mode=json`;
-    case "ashby": return `https://api.ashbyhq.com/posting-api/job-board/${board.key}`;
+    case "lever": return `https://api.lever.co/v0/postings/${board.slug}?mode=json`;
+    case "ashby": return `https://api.ashbyhq.com/posting-api/job-board/${board.slug}`;
     case "pinpoint": return `https://${board.tenant}/postings.json`;
   }
 }
@@ -86,7 +83,7 @@ function publishedLocation(place: string | null, workplace: unknown): string | n
 }
 
 function greenhousePosting(board: Extract<Board, { provider: "greenhouse" }>, row: Record<string, unknown>, id: string, title: string): Posting | null {
-  const atsUrl = officialUrl(row.absolute_url, greenhouseHosts, `/${board.key}/jobs/${id}`);
+  const atsUrl = officialUrl(row.absolute_url, greenhouseHosts, `/${board.slug}/jobs/${id}`);
   const customUrl = board.customHost ? officialUrl(row.absolute_url, [board.customHost], new URL(board.careers).pathname) : null;
   const employerUrl = customUrl && new URL(customUrl).searchParams.get("gh_jid") === id ? customUrl : null;
   const sourceUrl = atsUrl ?? employerUrl;
@@ -106,8 +103,8 @@ function greenhousePosting(board: Extract<Board, { provider: "greenhouse" }>, ro
   };
 }
 
-function leverPosting(board: Board, row: Record<string, unknown>, id: string, title: string): Posting | null {
-  const prefix = `/${board.key}/${id}`;
+function leverPosting(board: AtsBoard, row: Record<string, unknown>, id: string, title: string): Posting | null {
+  const prefix = `/${board.slug}/${id}`;
   const sourceUrl = officialUrl(row.hostedUrl, ["jobs.lever.co"], prefix);
   const applyUrl = officialUrl(row.applyUrl, ["jobs.lever.co"], `${prefix}/apply`);
   if (!sourceUrl || !applyUrl) return null;
@@ -126,14 +123,22 @@ function leverPosting(board: Board, row: Record<string, unknown>, id: string, ti
   };
 }
 
-function ashbyPosting(board: Board, row: Record<string, unknown>, id: string, title: string): Posting | null {
-  const prefix = `/${board.key}/${id}`;
+function ashbyPosting(board: Extract<AtsBoard, { provider: "ashby" }>, row: Record<string, unknown>, id: string, title: string): Posting | null {
+  const prefix = `/${board.slug}/${id}`;
   const sourceUrl = officialUrl(row.jobUrl, ["jobs.ashbyhq.com"], prefix);
   const applyUrl = officialUrl(row.applyUrl, ["jobs.ashbyhq.com"], `${prefix}/application`);
   if (!sourceUrl || !applyUrl) return null;
 
+  // Employers using Ashby's embedded board publish these same paths with embed=js.
+  const posting = new URL(sourceUrl);
+  const application = new URL(applyUrl);
+  if (board.embedded) {
+    posting.searchParams.set("embed", "js");
+    application.searchParams.set("embed", "js");
+  }
+
   return {
-    id, title, sourceUrl, applyUrl,
+    id, title, sourceUrl: posting.href, applyUrl: application.href,
     location: publishedLocation(cleanText(row.location), row.isRemote === true ? "remote" : row.workplaceType),
     department: [cleanText(row.department), cleanText(row.team)].filter(Boolean).join(" "),
     commitment: cleanText(row.employmentType),
@@ -168,7 +173,7 @@ function pinpointPosting(board: Extract<Board, { provider: "pinpoint" }>, row: R
   };
 }
 
-function extractPosting(board: Board, row: Record<string, unknown> | null): Posting | null {
+function extractPosting(board: AtsBoard, row: Record<string, unknown> | null): Posting | null {
   if (!row) return null;
   const id = upstreamId(row.id);
   const title = cleanText(board.provider === "lever" ? row.text : row.title);
@@ -182,7 +187,7 @@ function extractPosting(board: Board, row: Record<string, unknown> | null): Post
   }
 }
 
-async function loadBoard(board: Board) {
+async function loadBoard(board: AtsBoard) {
   const payload = await fetchJson(boardFeed(board));
   const rows = board.provider === "lever" ? payload : object(payload)?.[board.provider === "pinpoint" ? "data" : "jobs"];
   if (!Array.isArray(rows)) throw new Error("Job board response is missing postings.");
@@ -228,7 +233,13 @@ async function loadBoard(board: Board) {
 }
 
 async function getBoard(board: Board) {
-  const feed = await cachedFeed<EngineeringJob[]>(`jobs:${board.key}`, BOARD_TTL, { name: board.employer, url: board.careers }, () => loadBoard(board), () => ({ data: [], asOf: null }));
+  const feed = await cachedFeed<EngineeringJob[]>(
+    `jobs:${board.key}`,
+    BOARD_TTL,
+    { name: board.employer, url: board.careers },
+    () => board.provider === "enterprise" ? loadEnterpriseBoard(board) : loadBoard(board),
+    () => ({ data: [], asOf: null }),
+  );
   const now = Date.now();
   const tooOld = feed.status === "stale" && feed.fetchedAt && now - Date.parse(feed.fetchedAt) >= MAX_STALE_AGE;
   const status = feed.status === "sample" || tooOld ? "unavailable" : feed.status;
@@ -245,7 +256,14 @@ async function getBoard(board: Board) {
 }
 
 export async function getEngineeringJobs(): Promise<EngineeringJobFeed> {
-  const feeds = await Promise.all(boards.map(getBoard));
+  const feeds = new Array<Awaited<ReturnType<typeof getBoard>>>(boards.length);
+  let nextBoard = 0;
+  await Promise.all(Array.from({ length: Math.min(MAX_PARALLEL_BOARDS, boards.length) }, async () => {
+    while (nextBoard < boards.length) {
+      const index = nextBoard++;
+      feeds[index] = await getBoard(boards[index]);
+    }
+  }));
   const jobs = feeds.flatMap((feed) => feed.jobs.map((job) => ({ ...job, description: null })));
   jobs.sort((a, b) => (b.postedAt ?? b.updatedAt ?? "").localeCompare(a.postedAt ?? a.updatedAt ?? "") || a.title.localeCompare(b.title));
   return { jobs, sources: feeds.map(({ source }) => source) };
@@ -260,6 +278,14 @@ export async function getEngineeringJob(id: string): Promise<EngineeringJobDetai
   const listing = jobs.find((candidate) => candidate.id === id);
   if (!listing || source.status === "unavailable") return null;
   const job: EngineeringJobDetail = { ...listing, sourceStatus: source.status, checkedAt: source.checkedAt };
+  if (board.provider === "enterprise") {
+    try {
+      const detail = await getEnterpriseJobDetail(board, listing);
+      return detail ? { ...detail, sourceStatus: source.status, checkedAt: source.checkedAt } : null;
+    } catch {
+      return job;
+    }
+  }
   if (board.provider !== "greenhouse") return job;
 
   try {

@@ -30,6 +30,7 @@ export interface EngineeringJob {
   postedAt: string | null;
   updatedAt: string | null;
   deadline: string | null;
+  deadlinePending?: boolean;
   description: string | null;
   sourceUrl: string;
   applyUrl: string;

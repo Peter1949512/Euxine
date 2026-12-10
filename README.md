@@ -90,7 +90,7 @@ Euxine_Main/
 | `/briefing` | Daily notes, earnings, and M&A or funding articles from repository Markdown |
 | `/quant` | Program NPV and annual backlog coverage |
 
-Careers lists employer-published postings. Coverage and freshness are shown per employer. Opening a role stays on Flightline. Apply opens the official employer destination. Jobs do not use sample records, and unpublished deadlines remain unspecified.
+Careers covers 50 employers, with 44 connected recruiting sources and six official careers links. The search returns 20 on-site results per page. Coverage and freshness are shown per source. Opening a role stays on Flightline, and Apply opens the official employer destination. Unpublished deadlines remain unspecified.
 
 Market data comes from Yahoo Finance and can reflect a delayed quote or the last regular-session close. The USAspending feeds use base obligation dates and can lag agency announcements, especially for DoD. Launch times from Launch Library 2 reflect the provider's published precision. Each legacy provider has an independent process-local cache. A failed refresh serves the last successful response when available or clearly labeled sample data on a cold start.
 

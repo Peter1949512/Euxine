@@ -47,7 +47,9 @@ export default async function JobPage({ params, searchParams }: JobPageProps) {
         </div>
         <div>
           <dt>Closes</dt>
-          <dd>{job.deadline ? <time dateTime={job.deadline}>{jobDeadline(job.deadline)}</time> : jobDeadline(null)}</dd>
+          <dd>{job.deadline
+            ? <time dateTime={job.deadline}>{jobDeadline(job.deadline)}</time>
+            : job.deadlinePending ? "Check employer site for deadline" : jobDeadline(null)}</dd>
         </div>
       </dl>
       <section className={styles.jobDescription} aria-labelledby="role-heading">

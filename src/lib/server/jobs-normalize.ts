@@ -1,6 +1,6 @@
 import type { EngineeringDiscipline, JobSeniority } from "@/lib/jobs";
 
-const nonEngineeringRole = /\b(account executive|business development|business operations|financial analyst|finance|accounting|accountant|recruiter|recruiting|talent acquisition|sales|marketing|payroll|human resources|legal counsel|procurement|corporate strategy|export compliance|security officer|general application|talent community|expression of interest)\b/i;
+const nonEngineeringRole = /\b(account executive|business development|business operations|financial analyst|finance|accounting|accountant|recruiter|recruiting|talent acquisition|sales|marketing|payroll|human resources|legal counsel|procurement|corporate strategy|export compliance|security officer|general application|talent community|expression of interest|future mission assignments)\b/i;
 const engineeringRole = /\b(engineers?|engineering|designers?|technicians?|mechanics?|machinists?|integration and test|aerodynamicists?|metrologists?|avionics|propulsion|airworthiness|autonomy|(?:systems|thermal|stress|structural|loads|trajectory|flight dynamics|aerodynamics|safety) analyst|software developer|quality inspector|toolmakers?)\b/i;
 
 const disciplineTerms: readonly [EngineeringDiscipline, RegExp][] = [
