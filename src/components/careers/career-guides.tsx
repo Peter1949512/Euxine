@@ -35,8 +35,8 @@ const careerGuides = [
 
 export function CareerGuides() {
   return (
-    <section className="mt-8" aria-labelledby="career-guides-heading">
-      <h2 id="career-guides-heading" className="mb-4 text-xl font-semibold tracking-tight">Career and recruiting guides</h2>
+    <section id="interview-prep" className="scroll-mt-4" tabIndex={-1} aria-labelledby="interview-prep-heading">
+      <h2 id="interview-prep-heading" className="mb-4 text-xl font-semibold tracking-tight">Interview Prep</h2>
       <div className="grid gap-5 min-[1050px]:grid-cols-2">
         {careerGuides.map(({ title, roles, work, portfolio, exercise, resource }) => (
           <article key={title} className="panel flex flex-col">

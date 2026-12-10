@@ -6,10 +6,12 @@ Build with the Next.js App Router, strict TypeScript, Tailwind CSS, and pnpm. Us
 
 | Route | Entry point | Module scope |
 | --- | --- | --- |
-| `/` | `src/app/page.tsx` | Defense-prime and commercial-space watchlists, prices, capitalization, valuation multiples, and interactive price history |
+| `/` | `src/app/page.tsx` | Interactive solar-system navigation and destination directory |
+| `/careers` | `src/app/careers/page.tsx` | Official employer job boards, employer discovery, and interview preparation |
+| `/stocks` | `src/app/stocks/page.tsx` | Defense-prime and commercial-space watchlists, prices, capitalization, valuation multiples, and interactive price history |
 | `/intelligence` | `src/app/intelligence/page.tsx` | DoD and NASA contract award records and an upcoming orbital launch manifest |
 | `/briefing` | `src/app/briefing/page.tsx` | Daily Aerospace Notes, earnings takeaways, and major M&A or funding summaries |
-| `/quant` | `src/app/quant/page.tsx` | Program valuation, backlog-to-revenue ratio, and aerospace career and recruiting guides |
+| `/quant` | `src/app/quant/page.tsx` | Program valuation and backlog-to-revenue ratio |
 
 `src/lib/domain.ts` defines shared application types. `content/briefings` is the repository-backed editorial store. Feed adapters, caching, and the Markdown reader live in `src/lib/server`. Feature components live under `src/components/equities`, `src/components/intelligence`, `src/components/briefing`, and `src/components/quant`. Keep calculator math in `src/lib/quant.ts` so the UI and any future callers share the same formulas.
 
@@ -17,7 +19,7 @@ Read endpoints live under `src/app/api/equities`, `src/app/api/history`, `src/ap
 
 ## Data contracts
 
-The table describes the normalized records for the four modules. Update `src/lib/domain.ts` when implementing fields or changing the shared contract.
+The table describes the normalized records for the original data modules. Update `src/lib/domain.ts` when implementing fields or changing the shared contract.
 
 | Record | Data and units |
 | --- | --- |

@@ -1,0 +1,150 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  container-type: inline-size;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1rem, 4vw, 3rem);
+  background: linear-gradient(115deg, #0e1826 20%, #101e30 66%, #142a3c);
+}
+
+.intro {
+  max-width: 28rem;
+}
+
+.intro h1 {
+  margin-bottom: .45rem;
+  font-size: clamp(2.65rem, 7vw, 5rem);
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+
+.intro p {
+  color: #b6c9dc;
+  font-size: clamp(.925rem, 2vw, 1.1rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.orbit {
+  position: absolute;
+  z-index: -1;
+  top: -5rem;
+  right: clamp(-16rem, -14vw, -7rem);
+  display: grid;
+  width: clamp(28rem, 55vw, 54rem);
+  height: 22rem;
+  place-items: center;
+  transform: rotate(-24deg);
+  border: 1px solid #72d9ff38;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orbit::before {
+  position: absolute;
+  inset: 2.5rem 3.75rem;
+  border: 1px solid #72d9ff42;
+  border-radius: 50%;
+  content: "";
+}
+
+.planet {
+  width: 11rem;
+  aspect-ratio: 1;
+  border: 1px solid #81d7f073;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 25% 63%, #16274500 15%, #0d172f99 59%, #08111f 93%),
+    url("/flightline/planet-textures.webp") 0% 0% / 300% 200% #36798b;
+  box-shadow: 0 0 4rem #72d9ff26, inset -.85rem -.3rem 2rem #070f20aa;
+}
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.path {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .7rem;
+  border: 1px solid #3a5369;
+  border-radius: .6rem;
+  background: #0f1b2aeb;
+  padding: .8rem .85rem;
+  overflow-wrap: anywhere;
+}
+
+.path:hover,
+.path:focus-visible {
+  border-color: #72d9ff;
+  background: #172a3a;
+}
+
+.pathIcon,
+.pathArrow {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--accent);
+}
+
+.pathArrow {
+  color: var(--muted);
+}
+
+.path strong,
+.path small {
+  display: block;
+}
+
+.path strong {
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.path small {
+  margin-top: .1rem;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+.boardLink {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  color: var(--accent);
+  font-size: .875rem;
+}
+
+.boardLink:hover {
+  background: var(--surface-raised);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.boardLink:focus-visible {
+  outline-offset: -2px;
+}
+
+@container (max-width: 42rem) {
+  .paths {
+    grid-template-columns: 1fr;
+    max-width: 32rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .orbit {
+    top: -8.5rem;
+    right: -18rem;
+    opacity: .38;
+  }
+}

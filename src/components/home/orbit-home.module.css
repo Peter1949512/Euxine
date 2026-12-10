@@ -1,0 +1,361 @@
+.home {
+  container: flightline-home / inline-size;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(17rem, .78fr) minmax(0, 1.52fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, .63fr);
+  grid-template-areas: "intro map" "detail map";
+  min-height: clamp(35rem, 72vh, 46rem);
+  overflow: hidden;
+  border: 1px solid #25364b;
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(ellipse at 70% 49%, #12305483, transparent 51%),
+    linear-gradient(90deg, #080e18 0%, #080e18dc 26%, #080e1824 64%),
+    #080e18 url("/flightline/starfield.webp") 57% center / cover no-repeat;
+}
+
+.intro {
+  z-index: 2;
+  grid-area: intro;
+  align-self: end;
+  padding-inline-start: clamp(1.7rem, 4.3cqi, 4.4rem);
+}
+
+.intro h1 {
+  color: #f3f8fc;
+  font-size: clamp(3rem, 5.4cqi, 6rem);
+  font-weight: 690;
+  letter-spacing: -.075em;
+  line-height: .99;
+}
+
+.intro h1 span {
+  display: block;
+  color: #a7d7ee;
+}
+
+.intro p {
+  max-width: 32ch;
+  margin-block: 1.15rem 1.65rem;
+  color: #b5c6d8;
+  font-size: clamp(.95rem, 1.37cqi, 1.2rem);
+  line-height: 1.65;
+}
+
+.primary {
+  display: inline-flex;
+  min-height: 2.85rem;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  border: 1px solid #a8e7ff;
+  border-radius: .55rem;
+  background: #92ddfa;
+  color: #071823;
+  box-shadow: 0 0 1.7rem #6dccf62b;
+  padding: .6rem 1rem;
+  font-size: .9rem;
+  font-weight: 700;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+
+.primary:hover, .primary:focus-visible {
+  background: #baecff;
+  box-shadow: 0 0 1.7rem #6dccf650;
+}
+
+.map {
+  position: relative;
+  grid-area: map;
+  min-width: 0;
+  min-height: 100%;
+}
+
+.orbits {
+  position: absolute;
+  inset: 4% 4% 7% 0;
+  pointer-events: none;
+}
+
+.orbit {
+  position: absolute;
+  top: 48%;
+  left: 52%;
+  width: var(--orbit-width, 78%);
+  height: var(--orbit-height, 48%);
+  translate: -50% -50%;
+  rotate: -23deg;
+  border: 1px solid #496f9c70;
+  border-radius: 50%;
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+
+.orbit:nth-child(1) { --orbit-width: 66%; --orbit-height: 38%; }
+.orbit:nth-child(2) { --orbit-width: 83%; --orbit-height: 49%; }
+.orbit:nth-child(3) { --orbit-width: 97%; --orbit-height: 64%; }
+
+.map[data-active="careers"] .orbit:nth-child(1),
+.map:is([data-active="stocks"], [data-active="briefing"]) .orbit:nth-child(2),
+.map:is([data-active="intelligence"], [data-active="quant"]) .orbit:nth-child(3) {
+  border-color: #79c3e9a6;
+  box-shadow: 0 0 1.1rem #619ec027;
+}
+
+.orbit i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: .3rem;
+  height: .3rem;
+  border-radius: 50%;
+  background: #c4edff;
+  box-shadow: 0 0 .65rem .14rem #76cbfd85;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-rotate: 0deg;
+  animation: orbit-sweep 34s linear infinite;
+}
+
+.orbit:nth-child(2) i { animation-duration: 49s; animation-delay: -13s; }
+.orbit:nth-child(3) i { animation-duration: 68s; animation-delay: -41s; opacity: .6; }
+
+@keyframes orbit-sweep {
+  to { offset-distance: 100%; }
+}
+
+.planets { position: absolute; inset: 0; }
+
+.planet {
+  --diameter: clamp(3.25rem, 6.1cqi, 5.9rem);
+  position: absolute;
+  top: var(--planet-y);
+  left: var(--planet-x);
+  width: max-content;
+  translate: -50% calc(var(--diameter) / -2 - .38rem);
+  z-index: 1;
+}
+
+.planet[data-section="careers"] {
+  --planet-x: 51%;
+  --planet-y: 46%;
+  --diameter: clamp(7.25rem, 13.5cqi, 13rem);
+  --texture: 0% 0%;
+  --planet-color: #62cafe;
+  z-index: 0;
+}
+
+.planet[data-section="stocks"] { --planet-x: 19%; --planet-y: 29%; --texture: 50% 0%; --planet-color: #efa077; }
+.planet[data-section="intelligence"] { --planet-x: 80%; --planet-y: 23%; --texture: 100% 0%; --planet-color: #bebaff; }
+.planet[data-section="briefing"] { --planet-x: 20%; --planet-y: 73%; --texture: 0% 100%; --planet-color: #91d9c8; }
+.planet[data-section="quant"] { --planet-x: 81%; --planet-y: 68%; --texture: 50% 100%; --planet-color: #e8bf87; }
+
+.planetLink {
+  position: relative;
+  display: grid;
+  min-width: 3.125rem;
+  justify-items: center;
+  gap: .5rem;
+  border-radius: .65rem;
+  padding: .38rem .24rem .26rem;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.planetLink:focus-visible { outline: 2px solid #9ee2ff; outline-offset: .15rem; }
+
+.planetVisual {
+  position: relative;
+  display: block;
+  width: var(--diameter);
+  height: var(--diameter);
+  pointer-events: none;
+  transform: scale(var(--planet-scale, 1));
+  transition: transform .23s ease, filter .23s ease;
+  filter: brightness(var(--planet-light, 1));
+}
+
+.planet[data-active="true"] .planetVisual { --planet-scale: 1.055; --planet-light: 1.13; }
+
+.globe {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 27% 23%, #f4fdff77 2%, #c7effc23 26%, #10223710 46%, #080e25b3 72%, #040811 98%),
+    url("/flightline/planet-textures.webp") var(--texture) / 300% 200%;
+  box-shadow: inset -4px -5px 13px #02050d9e, inset 2px 1px 3px #dcf5ff79, 0 0 1.2rem color-mix(in srgb, var(--planet-color), transparent 67%);
+  animation: hover-planet 8s ease-in-out infinite alternate;
+}
+
+.planet:nth-child(2) .globe { animation-delay: -2s; }
+.planet:nth-child(3) .globe { animation-delay: -4s; }
+.planet:nth-child(4) .globe { animation-delay: -5.5s; }
+.planet:nth-child(5) .globe { animation-delay: -7s; }
+
+.planet[data-section="careers"] .globe {
+  animation: none;
+  box-shadow: inset -13px -13px 32px #020513d9, inset 3px 1px 9px #d4f7ffab, 0 0 3rem #3b96d575;
+}
+
+@keyframes hover-planet {
+  from { transform: translateY(-.13rem); }
+  to { transform: translateY(.19rem); }
+}
+
+.rings {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  z-index: 1;
+  width: 151%;
+  height: 34%;
+  transform: translate(-50%, -50%) rotate(-23deg);
+  border: .22rem solid #93c7dc89;
+  border-top-color: #557c9891;
+  border-bottom-color: #a0d4e6;
+  border-radius: 50%;
+  box-shadow: 0 0 0 .16rem #78b4cb36, inset 0 0 0 .16rem #5e9bb378, 0 0 .75rem #76cbf89e;
+  clip-path: polygon(0 0, 23% 0, 22% 51%, 78% 51%, 77% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.planetName {
+  display: flex;
+  align-items: center;
+  gap: .33rem;
+  border: 1px solid #3a526d;
+  border-radius: .36rem;
+  padding: .24rem .48rem;
+  background: #091425ef;
+  color: #dbe8f7;
+  font-size: clamp(.7rem, 1.24cqi, .9rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.planetName svg { flex: none; color: #a3b9d3; }
+.planetName span { text-wrap: balance; }
+.planet[data-active="true"] .planetName { border-color: var(--planet-color); color: #f5faff; }
+.planet[data-active="true"] .planetName svg { color: var(--planet-color); }
+
+.planet[data-section="careers"] .planetName {
+  border-color: #6fc9ed;
+  background: #122b42;
+  padding: .32rem .63rem;
+  font-size: clamp(.81rem, 1.45cqi, 1.06rem);
+}
+
+.detail {
+  --signal: #79d9ff;
+  position: relative;
+  z-index: 2;
+  grid-area: detail;
+  align-self: start;
+  display: grid;
+  grid-template-columns: 3px minmax(0, 1fr);
+  gap: .7rem;
+  max-width: 25rem;
+  margin: 2.2rem 0 1.25rem clamp(1.7rem, 4.3cqi, 4.4rem);
+  padding: .75rem 1rem .75rem .75rem;
+  border: 1px solid #263d58;
+  border-radius: .55rem;
+  background: #0c1727df;
+}
+
+.detail[data-orbit-detail="stocks"] { --signal: #efa077; }
+.detail[data-orbit-detail="intelligence"] { --signal: #bebaff; }
+.detail[data-orbit-detail="briefing"] { --signal: #91d9c8; }
+.detail[data-orbit-detail="quant"] { --signal: #e8bf87; }
+
+.signal { border-radius: 1rem; background: var(--signal); }
+.detail h2 { color: #e5f1fc; font-size: .96rem; font-weight: 700; }
+.detail p { min-height: 2.6em; margin-top: .16rem; color: #afc0d5; font-size: .825rem; line-height: 1.5; }
+
+.motion {
+  position: absolute;
+  right: 1rem;
+  bottom: .9rem;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: .4rem;
+  padding-inline: .55rem;
+  border: 1px solid #334861;
+  border-radius: .4rem;
+  background: #0a1423d8;
+  color: #bfcde0;
+  font-size: .75rem;
+  cursor: pointer;
+}
+
+.motion:hover { border-color: #86d0f5; color: #eef8ff; }
+.stage[data-paused="true"] :is(.globe, .orbit i) { animation-play-state: paused; }
+
+.directory { margin-block-start: .85rem; }
+.directory ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.directory a {
+  display: flex;
+  height: 100%;
+  min-height: 3rem;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem;
+  padding: .58rem .75rem;
+  border: 1px solid #2b3d55;
+  border-radius: .55rem;
+  background: #101a2a;
+  color: #d6e4f3;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.directory a svg { flex: none; color: #9cb2cc; }
+.directory a:hover, .directory a:focus-visible { border-color: #81b5d1; color: #f3f8fc; }
+.directory li[data-section="careers"] a { border-color: #416b87; color: #a9e4fc; }
+
+@container flightline-home (max-width: 765px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "intro" "map" "detail";
+    min-height: 0;
+    padding-bottom: 1rem;
+    background:
+      radial-gradient(ellipse at 64% 53%, #15325885, transparent 58%),
+      #080e18 url("/flightline/starfield.webp") 62% center / cover no-repeat;
+  }
+
+  .intro { padding: 1.55rem 1.3rem 0; }
+
+  .intro h1 { font-size: clamp(2.4rem, 8cqi, 4.1rem); }
+  .intro p { max-width: 38ch; margin-block: .75rem 1rem; }
+  .map { min-height: clamp(19.5rem, 68cqi, 31rem); }
+  .orbits { inset-inline: 2%; }
+  .planet[data-section="intelligence"] { --planet-y: 23%; }
+  .planet[data-section="briefing"] { --planet-y: 75%; }
+  .planet[data-section="quant"] { --planet-y: 71%; }
+  .detail { max-width: none; margin: 0 1.1rem .85rem; }
+  .detail p { min-height: 0; }
+  .motion { position: static; justify-self: end; margin-inline-end: 1.1rem; }
+}
+
+@container flightline-home (max-width: 575px) {
+  .directory ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory li[data-section="careers"] { grid-column: 1 / -1; }
+}
+
+@container flightline-home (max-width: 390px) {
+  .planet { --diameter: 2.85rem; }
+  .planet[data-section="careers"] { --diameter: 6.1rem; }
+  .planet[data-section="intelligence"] { --planet-x: 77%; }
+  .planetName { max-width: 7rem; padding-inline: .32rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage :is(.primary, .orbit, .orbit i, .planetVisual, .globe) { animation: none; transition: none; }
+  .motion { display: none; }
+}

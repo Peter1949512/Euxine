@@ -6,7 +6,9 @@ Build, maintain, and operate a web application for aerospace, defense, and comme
 
 The owner wants autonomous execution across architecture, data integration, frontend verification, and daily operations. Make routine implementation decisions and work through verification and recoverable errors. Check in briefly when an API key, deployment target, or design decision is genuinely required. The owner confirmed that the feeds and interactions should work first, followed by a richer interactive UI pass. A functioning local build is a milestone. Completion of an improvement includes its ordinary user workflow and verification.
 
-The product reference is Andra Markets. Apply its emphasis on information-dense market dashboards, meaningful filters and charts, dated analysis, and visible source attribution to this sector. Create an original Flightline interface and brand. [Andra Markets dashboards](https://andramarkets.com/dashboards/) · [Andra Markets methodology](https://andramarkets.com/methodology/)
+The product reference is Andra Markets. Apply its emphasis on interactive discovery, information-dense market dashboards, meaningful filters and charts, dated analysis, and visible source attribution. Andra’s interactive map highlights the path being explored and pairs the visual with direct links. Flightline applies that principle to an original solar-system design. [Andra Careers](https://andramarkets.com/careers/) · [Andra Tools](https://andramarkets.com/tools-map/) · [Andra Markets dashboards](https://andramarkets.com/dashboards/)
+
+Careers is the current product priority. Help aerospace job seekers find openings at official sources, see published deadlines, explore employers, and prepare for interviews. Keep this release public and account-free, with applications handled by employers. The application tracker is outside the approved scope.
 
 ## Repository and execution environments
 
@@ -30,16 +32,22 @@ Run `pnpm start` after a successful build. `pnpm typecheck` generates Next.js ro
 ## Institutional dark-mode design
 
 - Use a dark neutral canvas, clearly divided panels, compact readable tables, strong heading hierarchy, restrained icons, tabular numerals, and a distinct treatment for source status and missing data. Prioritize dense but scannable information and functional controls.
-- The current Flightline mark and sidebar form the shared identity. Navigation is **Equity Dashboard**, **Contract & Launch**, **Daily Briefing**, and **Quant & Careers**. The top bar identifies Aerospace, Defense, and Space and the U.S. market workspace. The sidebar becomes horizontal navigation at the tablet breakpoint. Panels and tool layouts stack as space narrows. Wide tables keep their labels and use contained horizontal scrolling.
+- The current Flightline mark and sidebar form the shared identity. **Explore** opens the solar-system home. **Careers**, **Stocks**, **Contract & Launch**, **Daily Briefing**, and **Quant** are direct destinations. The top bar identifies Aerospace, Defense, and Space and the U.S. market workspace. Navigation reflows at narrow widths. Wide tables keep their labels and use contained horizontal scrolling.
 - The current theme in `src/app/globals.css` uses background `#0d1219`, sidebar `#101720`, surface `#151e29`, raised surface `#1b2734`, border `#293748`, foreground `#eef3f9`, muted `#a4b3c5`, accent `#8ed8ff`, positive `#77ddb3`, negative `#ff979e`, and warning `#f2c682`. It uses a system sans-serif stack, compact date and source metadata, and visibly styled keyboard focus. Use the existing semantic palette and primitives for the next pass.
 - Express market direction with signed values as well as color. Display absent numerics as an em dash. Use source names, dates, and explicit freshness text near their data. Editorial cards should foreground the headline, date, category, and actionable summary. Keep technical language where it clarifies the financial measure.
 - Preserve keyboard access, names for controls, skip navigation, semantic table headings, accessible scroll regions, chart names and a text summary, meaningful empty states, and visible validation. Avoid having typography, color, hover, or animation carry essential information by itself. Verify desktop and narrow layouts and check that data remains readable at system zoom.
 
-## Four product modules
+## Product modules
+
+### Explore and Careers
+
+**Routes** `/` and `/careers`. The home opens an animated solar system with Careers featured. Each planet leads to its destination, and a direct list provides the same routes. Keep keyboard, touch, and reduced-motion use first-class. The Careers hub offers three paths. Find Jobs links to official employer boards, Explore Employers browses the directory by sector, and Interview Prep brings the existing role guides and practice prompts into the hub.
+
+Current guides cover aerospace equity research, program finance and FP&A, contracts and capture, and space venture and corporate development. Keep the guides actionable with the work each role does, a realistic portfolio project, role-specific interview practice, and source material. Examples span a two-company comp sheet and segment bridge, program performance and forecast work, contract/bid analysis, and a space venture diligence case.
 
 ### 1. Aerospace Equity & Valuation Dashboard
 
-**Route** `/`. Track public defense primes and commercial-space equities. The original ticker universe is a deliberate requirement and the current domain list follows it.
+**Route** `/stocks`. Track public defense primes and commercial-space equities. The original ticker universe is a deliberate requirement and the current domain list follows it.
 
 | Segment | Symbol | Company |
 | --- | --- | --- |
@@ -78,11 +86,11 @@ The publication store is `content/briefings`. Pages read it dynamically using th
 
 ### 4. Aerospace Finance & Quant Tools
 
-**Route** `/quant`. Interactive program valuation, backlog-to-revenue coverage, and aerospace career and recruiting guides.
+**Route** `/quant`. Interactive program valuation and backlog-to-revenue coverage.
 
 - **Program DCF.** Display amounts in USD millions. Inputs are upfront development outlay, year-one free cash flow, annual growth rate, annual discount rate, and whole-year forecast horizon. Blank outlay and growth default to zero. The outlay occurs now. Free cash flows arrive at year-end, begin growing in year two, and have zero terminal value in this implementation. Use consistent nominal or real cash flows and rates. For growth `g` and discount `r` expressed as decimals, `FCF[t] = FCF[1] × (1 + g)^(t - 1)` and `NPV = Σ FCF[t] / (1 + r)^t - outlay`. Output the operating present value, program NPV, and the expandable annual cash-flow and discount schedule. Support negative FCF and a zero discount rate. Reject outlay below zero, growth below −100%, discount below zero, non-finite inputs, forecast lengths outside 1–50 whole years, and numeric overflow.
 - **Backlog coverage.** Divide reported backlog by trailing twelve-month revenue for the same company or segment in the same units. Display the result as a multiple. Accept zero backlog, require strictly positive annual revenue, and handle invalid and overflowing inputs. Explain that differences in issuer definitions, options, funded amounts, cancellations, and delivery timing affect comparison. The ratio describes coverage; conversion timing depends on contract deliveries.
-- **Careers.** Current guides cover aerospace equity research, program finance and FP&A, contracts and capture, and space venture and corporate development. Keep the guides actionable with the work each role does, a realistic portfolio project, role-specific interview practice, and source material. Examples span a two-company comp sheet and segment bridge, program performance and forecast work, contract/bid analysis, and a space venture diligence case.
+- **Interview prep.** The Quant page links to the career guides in `/careers#interview-prep`.
 
 The initial DCF example uses an $80M outlay, $32M in year-one FCF, 5% growth, a 10% discount rate, and eight forecast years. The initial backlog example uses $6,400M backlog and $2,100M in trailing annual revenue. Calculators update locally as inputs change and report field-specific validation beside the assumptions.
 
@@ -170,6 +178,9 @@ Euxine/
 ├── pnpm-lock.yaml
 ├── postcss.config.mjs
 ├── tsconfig.json
+├── public/flightline/
+│   ├── planet-textures.webp
+│   └── starfield.webp
 ├── content/
 │   └── briefings/
 │       ├── 2026-11-09-rocket-lab-earnings.md
@@ -185,17 +196,28 @@ Euxine/
     │   ├── briefing/
     │   │   ├── [slug]/page.tsx
     │   │   └── page.tsx
+    │   ├── careers/
+    │   │   ├── careers.module.css
+    │   │   └── page.tsx
     │   ├── intelligence/page.tsx
     │   ├── quant/page.tsx
+    │   ├── stocks/page.tsx
     │   ├── globals.css
     │   ├── layout.tsx
     │   └── page.tsx
     ├── components/
     │   ├── briefing/briefing-meta.tsx
+    │   ├── careers/
+    │   │   ├── career-guides.tsx
+    │   │   ├── employer-directory.tsx
+    │   │   └── employers.ts
     │   ├── equities/
     │   │   ├── equity-dashboard.tsx
     │   │   ├── history-data.ts
     │   │   └── price-comparison.tsx
+    │   ├── home/
+    │   │   ├── orbit-home.module.css
+    │   │   └── orbit-home.tsx
     │   ├── intelligence/
     │   │   ├── contract-awards.tsx
     │   │   └── launch-manifest.tsx
@@ -204,8 +226,7 @@ Euxine/
     │   │   ├── navigation.tsx
     │   │   └── page-heading.tsx
     │   └── quant/
-    │       ├── calculators.tsx
-    │       └── career-guides.tsx
+    │       └── calculators.tsx
     └── lib/
         ├── domain.ts
         ├── format.ts
@@ -238,8 +259,19 @@ Implementation order was the main shell and Equity Dashboard, followed by Contra
 
 For frontend verification, run lint, typecheck, and the production build. Check the ticker and range controls, common-session normalization and tooltip values, narrow-screen overflow and keyboard flow, and an unavailable history series. Recheck filters, source labels, article links, and calculator inputs across the other routes. Verify invalid history parameters and one provider degradation case when changing shared data or presentation logic.
 
-### Phase 4 — Verified operations and hosted release (next)
+### Careers-first release schedule
+
+Each milestone ends with a Vercel preview review. Treat the milestones as checkpoints rather than calendar dates. Finish the current milestone and share the build, browser results, and review steps before starting the next.
+
+| Status | Milestone | Build scope | Preview review |
+| --- | --- | --- | --- |
+| Complete | **1. Solar-system home and Careers hub** | Feature Careers among five linked planets. Add responsive motion, keyboard and touch paths, reduced-motion support, and a direct directory. Launch a standalone Careers hub with official employer boards, employer discovery, and existing interview guides. Move the equity dashboard to `/stocks`. | Open `/` and `/careers` on desktop and mobile. Explore a planet by pointer and keyboard, try reduced motion, then open an employer’s job board and an interview guide. Confirm the existing Stocks chart still works. |
+| Next | **2. Live jobs pilot** | Start with 10–15 employers across aviation, defense, and space. Import openings from official sources where supported. Filter by employer, role, location, and seniority. Include direct apply links, source and last-checked dates, and the published deadline or **Deadline not listed**. | Compare several listings with their official sources. Verify one published deadline and one listing with no date. |
+| Planned | **3. Interview preparation bank** | Add searchable preparation by employer, role, discipline, and seniority. Distinguish attributed interview reports from original practice questions. | Pick a target employer and role. Check relevance, attribution, and the practice workflow. |
+| Planned | **4. Coverage expansion and release verification** | Add employers across primes, suppliers, and startups. Publish coverage and refresh status, handle duplicate and expired postings, and verify production behavior on Vercel. | Spot-check new employers and closed postings, then run through finding a job, opening the official application, and preparing for an interview. |
+
+### Phase 4 — Verified operations and unattended publishing (after Careers)
 
 The local publishing path and initial note are working. Check the result of the first unattended run by opening the generated daily Markdown and the feed/detail view. Verify that the issue used the latest completed session, cited sources, and respected the Eastern date. Confirm that a second attempt for the same date leaves one valid issue. Keep the weekday cadence and usage pacing in effect.
 
-The owner discussed availability while the computer is off. That requires a deployment target for the Next.js app, a durable briefing store writable by the scheduled publisher and readable by that app, and an independent scheduled runner set to 8:30 a.m. Eastern on weekdays. The repository contains a Node application and a local Markdown store. A hosted target has yet to be established. Determine the host with the owner when needed. A repository-backed release must make new issue commits available to the running app through a reliable synchronization or deploy path. A shared durable store must keep the same briefing schema, date key, and source validation. Verify a scheduled write appears in the hosted feed and that provider requests behave correctly under the host's network and process model. Use the scheduler transition above once a replacement is ready.
+The owner reports deploying the app to Vercel. Publication while the computer is off requires a durable briefing store writable by the scheduled publisher and readable by the hosted app, and an independent scheduled runner set to 8:30 a.m. Eastern on weekdays. The repository contains a Node application and a local Markdown store. A repository-backed release must make new issue commits available to the running app through a reliable synchronization or deploy path. A shared durable store must keep the same briefing schema, date key, and source validation. Verify a scheduled write appears in the hosted feed and that provider requests behave correctly under the host's network and process model. Use the scheduler transition above once a replacement is ready.
