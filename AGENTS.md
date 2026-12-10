@@ -2,18 +2,20 @@
 
 ## Architecture
 
-Build with the Next.js App Router, strict TypeScript, Tailwind CSS, and pnpm. Use server components for page structure and data loading. Keep client components scoped to interactive charts, filters, and calculators. The shared dark-mode shell and navigation live in `src/components/portal`.
+Flightline serves aerospace engineers and students. Lead with engineering jobs, technical interview preparation, and engineering tools. Build with the Next.js App Router, strict TypeScript, Tailwind CSS, and pnpm. Use server components for page structure and data loading. Keep client components scoped to interactive charts, filters, and calculators. The shared dark-mode navigation lives in `src/components/portal`.
 
 | Route | Entry point | Module scope |
 | --- | --- | --- |
-| `/` | `src/app/page.tsx` | Interactive solar-system navigation and destination directory |
-| `/careers` | `src/app/careers/page.tsx` | Official employer job boards, employer discovery, and interview preparation |
+| `/` | `src/app/page.tsx` | Interactive engineering-first home |
+| `/careers` | `src/app/careers/page.tsx` | On-site engineering job discovery, employer coverage, and technical interview preparation |
+| `/careers/jobs/[id]` | `src/app/careers/jobs/[id]/page.tsx` | Posting details and the official employer application link |
+| `/tools` | `src/app/tools/page.tsx` | Aerospace engineering calculators with stated assumptions, units, and validation |
 | `/stocks` | `src/app/stocks/page.tsx` | Defense-prime and commercial-space watchlists, prices, capitalization, valuation multiples, and interactive price history |
 | `/intelligence` | `src/app/intelligence/page.tsx` | DoD and NASA contract award records and an upcoming orbital launch manifest |
 | `/briefing` | `src/app/briefing/page.tsx` | Daily Aerospace Notes, earnings takeaways, and major M&A or funding summaries |
 | `/quant` | `src/app/quant/page.tsx` | Program valuation and backlog-to-revenue ratio |
 
-`src/lib/domain.ts` defines shared application types. `content/briefings` is the repository-backed editorial store. Feed adapters, caching, and the Markdown reader live in `src/lib/server`. Feature components live under `src/components/equities`, `src/components/intelligence`, `src/components/briefing`, and `src/components/quant`. Keep calculator math in `src/lib/quant.ts` so the UI and any future callers share the same formulas.
+Keep normalized records and calculation functions in `src/lib`. `content/briefings` is the repository-backed editorial store. Feed adapters, caching, and the Markdown reader live in `src/lib/server`. Keep feature components under `src/components`. Retain the existing market research routes as secondary destinations.
 
 Read endpoints live under `src/app/api/equities`, `src/app/api/history`, `src/app/api/awards`, and `src/app/api/launches`. Normalize inputs at the route boundary and share the server data layer with page loaders. Keep provider credentials and configuration in server-side environment variables when a provider requires them.
 
@@ -36,12 +38,13 @@ Use `null` for unavailable prices, ratios, and timestamps. Preserve the source t
 
 - The Node.js providers use Yahoo Finance via `yahoo-finance2`, USAspending.gov, and Launch Library 2. Yahoo quotes and history refresh every five minutes while EV/EBITDA refreshes every four hours. The two award feeds refresh hourly and the launch feed every 15 minutes. Provider coverage and quote delay vary.
 - Validate and normalize each response before caching it. Cache by provider and normalized query, including ticker, range, and interval for history. Give each feed a freshness window appropriate to its update rate and documented limits. Coalesce concurrent refreshes, use request timeouts, and respect upstream rate limits.
-- Keep source, data status, and any available source timestamp in the response. Serve recent cached data within the freshness window. When a refresh fails, serve the last validated response with a stale label, then use deterministic sample data if no cached response is available. Track status per feed so a failure in one provider can coexist with fresh data from another.
+- Keep source, data status, and any available source timestamp in the response. Serve recent cached data within the freshness window. When a refresh fails, serve any eligible last validated response with a stale label. Legacy market feeds can use labeled samples on cold failure. Careers uses only employer-published openings, with explicit feed availability and no sample openings.
 - Display source and timing near market quotes and make stale and sample states visible. Treat unavailable metrics as missing values in charts and tables. Preserve the last successful response if an upstream request fails or returns an invalid payload.
 
 ## Coding and verification
 
 - Reuse the portal shell, domain types, and formatting conventions across modules. Use typed, serializable data at server and client boundaries. Keep raw provider shapes within their adapters.
+- Use employer-published dates and official application links. Keep job discovery account-free and use the employer’s site for submission. Label authored interview questions as practice and cite technical references with clear provenance.
 - Prioritize readable typography, keyboard navigation, visible focus, accessible chart labels or summaries, and responsive tables. Add a sign or label to values whose meaning also uses color.
 - Use `pnpm install` to install dependencies and `pnpm dev` to run the app. Run `pnpm lint`, `pnpm typecheck`, and `pnpm build` to verify application changes. Check changed routes and interactive controls in a local browser when available.
 

@@ -10,7 +10,7 @@ export default function QuantPage() {
       <PageHeading
         title="Quant"
         description="Model program cash flows and measure backlog coverage."
-        action={<Link className="text-sm text-accent underline underline-offset-4" href="/careers#interview-prep">Aerospace finance interview prep</Link>}
+        action={<Link className="text-sm text-accent underline underline-offset-4" href="/tools">Engineering tools</Link>}
       />
       <QuantCalculators />
     </>

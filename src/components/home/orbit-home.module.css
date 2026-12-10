@@ -1,364 +1,247 @@
-.home {
-  container: flightline-home / inline-size;
-}
-
 .stage {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(17rem, .78fr) minmax(0, 1.52fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, .63fr);
-  grid-template-areas: "intro map" "detail map";
-  min-height: clamp(35rem, 72vh, 46rem);
-  overflow: hidden;
-  border: 1px solid #25364b;
-  border-radius: 1.15rem;
-  background:
-    radial-gradient(ellipse at 70% 49%, #12305483, transparent 51%),
-    linear-gradient(90deg, #080e18 0%, #080e18dc 26%, #080e1824 64%),
-    #080e18 url("/flightline/starfield.webp") 57% center / cover no-repeat;
+  align-items: center;
+  min-height: min(58rem, 100svh);
+  margin-block-start: calc(-1 * var(--header-height));
+  padding-block: calc(var(--header-height) + 2rem) 4.5rem;
+  overflow: clip;
+  background: var(--background);
 }
 
-.intro {
-  z-index: 2;
-  grid-area: intro;
-  align-self: end;
-  padding-inline-start: clamp(1.7rem, 4.3cqi, 4.4rem);
+.scenery {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+
+.scenery::before {
+  position: absolute;
+  inset: -2rem;
+  background:
+    linear-gradient(90deg, #070b117a 0, transparent 67%),
+    #070b11 url("/flightline/earth-limb.webp") center / cover no-repeat;
+  translate: var(--scene-x, 0) var(--scene-y, 0);
+  transition: translate .65s cubic-bezier(.18, .67, .35, 1);
+  content: "";
+}
+
+.composition {
+  display: grid;
+  width: min(100%, 105rem);
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 5rem);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }
 
 .intro h1 {
-  color: #f3f8fc;
-  font-size: clamp(3rem, 5.4cqi, 6rem);
-  font-weight: 690;
-  letter-spacing: -.075em;
-  line-height: .99;
-}
-
-.intro h1 span {
-  display: block;
-  color: #a7d7ee;
+  color: #f1f6fa;
+  font-size: clamp(3.45rem, 7.25vw, 8rem);
+  font-weight: 660;
+  letter-spacing: -.082em;
+  line-height: .94;
 }
 
 .intro p {
-  max-width: 32ch;
-  margin-block: 1.15rem 1.65rem;
-  color: #b5c6d8;
-  font-size: clamp(.95rem, 1.37cqi, 1.2rem);
+  max-width: 31ch;
+  margin-block: 1.4rem 1.85rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.65vw, 1.25rem);
   line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .primary {
   display: inline-flex;
-  min-height: 2.85rem;
+  min-height: 2.75rem;
   align-items: center;
-  justify-content: center;
-  gap: .6rem;
-  border: 1px solid #a8e7ff;
-  border-radius: .55rem;
-  background: #92ddfa;
-  color: #071823;
-  box-shadow: 0 0 1.7rem #6dccf62b;
-  padding: .6rem 1rem;
-  font-size: .9rem;
-  font-weight: 700;
-  transition: background-color .18s ease, box-shadow .18s ease;
+  gap: .65rem;
+  color: var(--foreground);
+  font-size: .95rem;
+  font-weight: 610;
+  text-decoration: underline;
+  text-decoration-color: #7da2ba88;
+  text-underline-offset: .45rem;
+  text-decoration-thickness: 1px;
 }
+.primary svg { transition: translate .24s ease; }
+.primary:is(:hover, :focus-visible) { text-decoration-color: var(--accent); }
+.primary:is(:hover, :focus-visible) svg { translate: .25rem 0; }
 
-.primary:hover, .primary:focus-visible {
-  background: #baecff;
-  box-shadow: 0 0 1.7rem #6dccf650;
-}
+.explore { position: relative; min-width: 0; }
 
 .map {
   position: relative;
-  grid-area: map;
-  min-width: 0;
-  min-height: 100%;
+  min-height: clamp(21rem, 37vw, 35rem);
 }
 
-.orbits {
-  position: absolute;
-  inset: 4% 4% 7% 0;
-  pointer-events: none;
-}
-
-.orbit {
-  position: absolute;
-  top: 48%;
-  left: 52%;
-  width: var(--orbit-width, 78%);
-  height: var(--orbit-height, 48%);
-  translate: -50% -50%;
-  rotate: -23deg;
-  border: 1px solid #496f9c70;
-  border-radius: 50%;
-  transition: border-color .22s ease, box-shadow .22s ease;
-}
-
-.orbit:nth-child(1) { --orbit-width: 66%; --orbit-height: 38%; }
-.orbit:nth-child(2) { --orbit-width: 83%; --orbit-height: 49%; }
-.orbit:nth-child(3) { --orbit-width: 97%; --orbit-height: 64%; }
-
-.map[data-active="careers"] .orbit:nth-child(1),
-.map:is([data-active="stocks"], [data-active="briefing"]) .orbit:nth-child(2),
-.map:is([data-active="intelligence"], [data-active="quant"]) .orbit:nth-child(3) {
-  border-color: #79c3e9a6;
-  box-shadow: 0 0 1.1rem #619ec027;
-}
-
-.orbit i {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: .3rem;
-  height: .3rem;
-  border-radius: 50%;
-  background: #c4edff;
-  box-shadow: 0 0 .65rem .14rem #76cbfd85;
-  offset-path: ellipse(50% 50% at 50% 50%);
-  offset-rotate: 0deg;
-  animation: orbit-sweep 34s linear infinite;
-}
-
-.orbit:nth-child(2) i { animation-duration: 49s; animation-delay: -13s; }
-.orbit:nth-child(3) i { animation-duration: 68s; animation-delay: -41s; opacity: .6; }
-
-@keyframes orbit-sweep {
-  to { offset-distance: 100%; }
-}
-
-.planets { position: absolute; inset: 0; }
-
-.planet {
-  --diameter: clamp(3.25rem, 6.1cqi, 5.9rem);
-  position: absolute;
-  top: var(--planet-y);
-  left: var(--planet-x);
-  width: max-content;
-  translate: -50% calc(var(--diameter) / -2 - .38rem);
-  z-index: 1;
-}
-
-.planet[data-section="careers"] {
-  --planet-x: 51%;
-  --planet-y: 46%;
-  --diameter: clamp(7.25rem, 13.5cqi, 13rem);
-  --texture: 0% 0%;
-  --planet-color: #62cafe;
-  z-index: 0;
-}
-
-.planet[data-section="stocks"] { --planet-x: 19%; --planet-y: 29%; --texture: 50% 0%; --planet-color: #efa077; }
-.planet[data-section="intelligence"] { --planet-x: 80%; --planet-y: 23%; --texture: 100% 0%; --planet-color: #bebaff; }
-.planet[data-section="briefing"] { --planet-x: 20%; --planet-y: 73%; --texture: 0% 100%; --planet-color: #91d9c8; }
-.planet[data-section="quant"] { --planet-x: 81%; --planet-y: 68%; --texture: 50% 100%; --planet-color: #e8bf87; }
-
-.planetLink {
-  position: relative;
-  display: grid;
-  min-width: 3.125rem;
-  justify-items: center;
-  gap: .5rem;
-  border-radius: .65rem;
-  padding: .38rem .24rem .26rem;
-  text-align: center;
-  touch-action: manipulation;
-}
-
-.planetLink:focus-visible { outline: 2px solid #9ee2ff; outline-offset: .15rem; }
-
-.planetVisual {
-  position: relative;
-  display: block;
-  width: var(--diameter);
-  height: var(--diameter);
-  pointer-events: none;
-  transform: scale(var(--planet-scale, 1));
-  transition: transform .23s ease, filter .23s ease;
-  filter: brightness(var(--planet-light, 1));
-}
-
-.planet[data-active="true"] .planetVisual { --planet-scale: 1.055; --planet-light: 1.13; }
-
-.globe {
+.tracks {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 27% 23%, #f4fdff77 2%, #c7effc23 26%, #10223710 46%, #080e25b3 72%, #040811 98%),
-    url("/flightline/planet-textures.webp") var(--texture) / 300% 200%;
-  box-shadow: inset -4px -5px 13px #02050d9e, inset 2px 1px 3px #dcf5ff79, 0 0 1.2rem color-mix(in srgb, var(--planet-color), transparent 67%);
-  animation: hover-planet 8s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 52% 48%, #66c7ff21, transparent 55%);
+  translate: var(--scene-x, 0) var(--scene-y, 0);
+  transition: translate .65s cubic-bezier(.18, .67, .35, 1);
+  pointer-events: none;
 }
 
-.planet:nth-child(2) .globe { animation-delay: -2s; }
-.planet:nth-child(3) .globe { animation-delay: -4s; }
-.planet:nth-child(4) .globe { animation-delay: -5.5s; }
-.planet:nth-child(5) .globe { animation-delay: -7s; }
-
-.planet[data-section="careers"] .globe {
-  animation: none;
-  box-shadow: inset -13px -13px 32px #020513d9, inset 3px 1px 9px #d4f7ffab, 0 0 3rem #3b96d575;
-}
-
-@keyframes hover-planet {
-  from { transform: translateY(-.13rem); }
-  to { transform: translateY(.19rem); }
-}
-
-.rings {
+.track {
   position: absolute;
-  top: 49%;
-  left: 50%;
-  z-index: 1;
-  width: 151%;
-  height: 34%;
-  transform: translate(-50%, -50%) rotate(-23deg);
-  border: .22rem solid #93c7dc89;
-  border-top-color: #557c9891;
-  border-bottom-color: #a0d4e6;
+  top: var(--top);
+  left: var(--left);
+  width: var(--width);
+  height: var(--height);
+  translate: -50% -50%;
+  rotate: var(--tilt);
+  border: 1px solid #90c2e34b;
   border-radius: 50%;
-  box-shadow: 0 0 0 .16rem #78b4cb36, inset 0 0 0 .16rem #5e9bb378, 0 0 .75rem #76cbf89e;
-  clip-path: polygon(0 0, 23% 0, 22% 51%, 78% 51%, 77% 0, 100% 0, 100% 100%, 0 100%);
+  opacity: .6;
+  transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease;
 }
 
-.planetName {
-  display: flex;
+.track[data-destination="careers"] {
+  --top: 46%; --left: 48%; --width: 83%; --height: 52%; --tilt: -25deg;
+}
+.track[data-destination="interview"] {
+  --top: 50%; --left: 53%; --width: 82%; --height: 46%; --tilt: 29deg;
+}
+.track[data-destination="tools"] {
+  --top: 53%; --left: 51%; --width: 57%; --height: 64%; --tilt: -31deg;
+}
+
+.map[data-active="careers"] .track[data-destination="careers"],
+.map[data-active="interview"] .track[data-destination="interview"],
+.map[data-active="tools"] .track[data-destination="tools"] {
+  border-color: #c6ecfc9c;
+  opacity: 1;
+  box-shadow: 0 0 1.2rem #a0defb2c, inset 0 0 .9rem #a0defb22;
+}
+
+.track i {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: .26rem;
+  height: .26rem;
+  border-radius: 50%;
+  background: #e9f7ff;
+  box-shadow: 0 0 .55rem .12rem #a5dcfb99;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-rotate: 0deg;
+  animation: orbit 19s linear infinite;
+}
+.track[data-destination="interview"] i { animation-duration: 27s; animation-delay: -3s; }
+.track[data-destination="tools"] i { animation-duration: 35s; animation-delay: -20s; }
+@keyframes orbit { to { offset-distance: 100%; } }
+
+.destinations { position: absolute; inset: 0; }
+.destinations li {
+  position: absolute;
+  top: var(--point-y);
+  left: var(--point-x);
+  translate: 0 -50%;
+}
+.destinations [data-destination="careers"] { --point-x: 31%; --point-y: 26%; }
+.destinations [data-destination="interview"] { --point-x: 59%; --point-y: 53%; }
+.destinations [data-destination="tools"] { --point-x: 20%; --point-y: 74%; }
+
+.destination {
+  display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
-  gap: .33rem;
-  border: 1px solid #3a526d;
-  border-radius: .36rem;
-  padding: .24rem .48rem;
-  background: #091425ef;
-  color: #dbe8f7;
-  font-size: clamp(.7rem, 1.24cqi, .9rem);
-  font-weight: 650;
+  gap: .52rem;
+  padding-inline: .32rem;
+  color: #c5d5e2;
+  font-size: clamp(.8rem, 1.25vw, 1.05rem);
+  font-weight: 570;
   line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 0 .375rem #080c12, 0 0 .8rem #080c12;
+}
+.destination svg { flex: none; color: var(--accent); opacity: .45; transition: opacity .2s ease; }
+.destinations [data-active="true"] .destination { color: #f4fbff; }
+.destinations [data-active="true"] .destination svg { opacity: 1; }
+.dot {
+  width: .43rem;
+  height: .43rem;
+  flex: none;
+  border-radius: 50%;
+  background: #c0e2f9;
+  box-shadow: 0 0 .65rem .17rem #95cff87d;
+  transition: scale .24s ease, box-shadow .24s ease;
+}
+.destinations [data-active="true"] .dot { scale: 1.22; box-shadow: 0 0 .85rem .27rem #9fd8ffac; }
+
+.exploreFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .5rem 1.1rem;
+  margin-inline: 6%;
+  padding-top: 1rem;
+  border-top: 1px solid #97b7d037;
 }
 
-.planetName svg { flex: none; color: #a3b9d3; }
-.planetName span { text-wrap: balance; }
-.planet[data-active="true"] .planetName { border-color: var(--planet-color); color: #f5faff; }
-.planet[data-active="true"] .planetName svg { color: var(--planet-color); }
-
-.planet[data-section="careers"] .planetName {
-  border-color: #6fc9ed;
-  background: #122b42;
-  padding: .32rem .63rem;
-  font-size: clamp(.81rem, 1.45cqi, 1.06rem);
+.detail { min-height: 4.6rem; flex: 1 1 13rem; }
+.detail h2 { color: var(--foreground); font-size: .85rem; font-weight: 650; }
+.detail p {
+  max-width: 44ch;
+  margin-top: .28rem;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
-
-.detail {
-  --signal: #79d9ff;
-  position: relative;
-  z-index: 2;
-  grid-area: detail;
-  align-self: start;
-  display: grid;
-  grid-template-columns: 3px minmax(0, 1fr);
-  gap: .7rem;
-  max-width: 25rem;
-  margin: 2.2rem 0 1.25rem clamp(1.7rem, 4.3cqi, 4.4rem);
-  padding: .75rem 1rem .75rem .75rem;
-  border: 1px solid #263d58;
-  border-radius: .55rem;
-  background: #0c1727df;
-}
-
-.detail[data-orbit-detail="stocks"] { --signal: #efa077; }
-.detail[data-orbit-detail="intelligence"] { --signal: #bebaff; }
-.detail[data-orbit-detail="briefing"] { --signal: #91d9c8; }
-.detail[data-orbit-detail="quant"] { --signal: #e8bf87; }
-
-.signal { border-radius: 1rem; background: var(--signal); }
-.detail h2 { color: #e5f1fc; font-size: .96rem; font-weight: 700; }
-.detail p { min-height: 2.6em; margin-top: .16rem; color: #afc0d5; font-size: .825rem; line-height: 1.5; }
 
 .motion {
-  position: absolute;
-  right: 1rem;
-  bottom: .9rem;
-  z-index: 2;
   display: inline-flex;
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   align-items: center;
-  gap: .4rem;
-  padding-inline: .55rem;
-  border: 1px solid #334861;
-  border-radius: .4rem;
-  background: #0a1423d8;
-  color: #bfcde0;
-  font-size: .75rem;
+  gap: .35rem;
+  color: var(--muted);
   cursor: pointer;
+  font-size: .755rem;
+  white-space: nowrap;
+}
+.motion:hover { color: var(--foreground); }
+.stage[data-paused="true"] .track i { animation-play-state: paused; }
+.stage[data-paused="true"] .scenery::before, .stage[data-paused="true"] .tracks { translate: none; }
+
+@media (max-width: 970px) {
+  .composition { gap: 1rem; }
+  .exploreFooter { margin-inline: 0; }
+  .destinations [data-destination="interview"] { --point-x: 55%; }
 }
 
-.motion:hover { border-color: #86d0f5; color: #eef8ff; }
-.stage[data-paused="true"] :is(.globe, .orbit i) { animation-play-state: paused; }
-
-.directory { margin-block-start: .85rem; }
-.directory ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
-.directory a {
-  display: flex;
-  height: 100%;
-  min-height: 3rem;
-  justify-content: space-between;
-  align-items: center;
-  gap: .4rem;
-  padding: .58rem .75rem;
-  border: 1px solid #2b3d55;
-  border-radius: .55rem;
-  background: #101a2a;
-  color: #d6e4f3;
-  font-size: .84rem;
-  font-weight: 650;
-}
-
-.directory a svg { flex: none; color: #9cb2cc; }
-.directory a:hover, .directory a:focus-visible { border-color: #81b5d1; color: #f3f8fc; }
-.directory li[data-section="careers"] a { border-color: #416b87; color: #a9e4fc; }
-
-@container flightline-home (max-width: 765px) {
+@media (max-width: 690px) {
   .stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas: "intro" "map" "detail";
-    min-height: 0;
-    padding-bottom: 1rem;
-    background:
-      radial-gradient(ellipse at 64% 53%, #15325885, transparent 58%),
-      #080e18 url("/flightline/starfield.webp") 62% center / cover no-repeat;
+    min-height: auto;
+    padding-block: calc(var(--header-height) + 3rem) 2.2rem;
   }
-
-  .intro { padding: 1.55rem 1.3rem 0; }
-
-  .intro h1 { font-size: clamp(2.4rem, 8cqi, 4.1rem); }
-  .intro p { max-width: 38ch; margin-block: .75rem 1rem; }
-  .map { min-height: clamp(19.5rem, 68cqi, 31rem); }
-  .orbits { inset-inline: 2%; }
-  .planet[data-section="intelligence"] { --planet-y: 23%; }
-  .planet[data-section="briefing"] { --planet-y: 75%; }
-  .planet[data-section="quant"] { --planet-y: 71%; }
-  .detail { max-width: none; margin: 0 1.1rem .85rem; }
-  .detail p { min-height: 0; }
-  .motion { position: static; justify-self: end; margin-inline-end: 1.1rem; }
+  .composition { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .scenery::before { background-position: center, 70% 50%; }
+  .intro h1 { font-size: clamp(3.1rem, 12vw, 5.5rem); }
+  .intro p { margin-block: 1.1rem .7rem; }
+  .map { min-height: clamp(15rem, 60vw, 21rem); }
+  .destinations [data-destination="interview"] { --point-x: 56%; }
+  .detail { min-height: 0; }
 }
 
-@container flightline-home (max-width: 575px) {
-  .directory ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .directory li[data-section="careers"] { grid-column: 1 / -1; }
-}
-
-@container flightline-home (max-width: 520px) {
-  .map { min-height: 22rem; }
-  .planet { --diameter: 2.85rem; }
-  .planet[data-section="careers"] { --diameter: 6.1rem; --planet-y: 47.5%; }
-  .planet[data-section="intelligence"] { --planet-x: 79%; --planet-y: 10%; }
-  .planet[data-section="briefing"] { --planet-x: 17%; --planet-y: 80%; }
-  .planet[data-section="quant"] { --planet-x: 83%; }
-  .planetName { max-width: 7rem; padding-inline: .32rem; }
+@media (max-width: 360px) {
+  .destinations [data-destination="interview"] { --point-x: 51%; }
+  .destination { gap: .34rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage :is(.primary, .orbit, .orbit i, .planetVisual, .globe) { animation: none; transition: none; }
+  .scenery::before, .tracks { translate: none; }
+  .scenery::before, .tracks, .track, .dot, .destination svg, .primary svg { transition: none; }
+  .primary:is(:hover, :focus-visible) svg { translate: none; }
+  .track i { animation: none; }
   .motion { display: none; }
 }

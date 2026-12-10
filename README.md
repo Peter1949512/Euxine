@@ -1,6 +1,6 @@
 # Flightline Intelligence
 
-Flightline is a local market intelligence portal for aerospace, defense, and commercial space. It uses the Next.js App Router, strict TypeScript, Tailwind CSS, and Recharts.
+Flightline is a public workspace for aerospace engineers and students. Find engineering openings, practice technical interviews, and run preliminary engineering calculations. It uses the Next.js App Router, strict TypeScript, Tailwind CSS, and Recharts. [Open Flightline](https://flightline-tan.vercel.app/)
 
 ## Run locally
 
@@ -45,10 +45,13 @@ Euxine_Main/
     │   ├── briefing/
     │   │   ├── page.tsx
     │   │   └── [slug]/page.tsx
-    │   ├── careers/page.tsx
+    │   ├── careers/
+    │   │   ├── page.tsx
+    │   │   └── jobs/[id]/page.tsx
     │   ├── intelligence/page.tsx
     │   ├── quant/page.tsx
-    │   └── stocks/page.tsx
+    │   ├── stocks/page.tsx
+    │   └── tools/page.tsx
     ├── components/
     │   ├── briefing/briefing-meta.tsx
     │   ├── careers/
@@ -78,14 +81,18 @@ Euxine_Main/
 
 | Route | Coverage |
 | --- | --- |
-| `/` | Interactive solar-system navigation to the five Flightline destinations |
-| `/careers` | Official employer job boards, sector-filtered employer directory, and interview prep |
+| `/` | Interactive aerospace scene with entry points to jobs, interviews, and tools |
+| `/careers` | Live engineering openings from supported employer feeds, filtering, employer coverage, and technical interview prep |
+| `/careers/jobs/[id]` | On-site posting details and an official application link |
+| `/tools` | Engineering calculators for atmospheric properties and Mach, thermal resistance, and circular orbits |
 | `/stocks` | Eleven equities, regular-session prices, market caps, trailing P/E, EV/EBITDA, and daily closes across four chart ranges |
 | `/intelligence` | Recent DoD and NASA contract awards and a searchable upcoming orbital launch manifest |
 | `/briefing` | Daily notes, earnings, and M&A or funding articles from repository Markdown |
 | `/quant` | Program NPV and annual backlog coverage |
 
-Market data comes from Yahoo Finance and can reflect a delayed quote or the last regular-session close. The USAspending feeds use base obligation dates and can lag agency announcements, especially for DoD. Launch times from Launch Library 2 reflect the provider's published precision. Each provider has an independent process-local cache. A failed refresh serves the last successful response when available or clearly labeled sample data on a cold start.
+Careers lists employer-published postings. Coverage and freshness are shown per employer. Opening a role stays on Flightline. Apply opens the official employer destination. Jobs do not use sample records, and unpublished deadlines remain unspecified.
+
+Market data comes from Yahoo Finance and can reflect a delayed quote or the last regular-session close. The USAspending feeds use base obligation dates and can lag agency announcements, especially for DoD. Launch times from Launch Library 2 reflect the provider's published precision. Each legacy provider has an independent process-local cache. A failed refresh serves the last successful response when available or clearly labeled sample data on a cold start.
 
 ## Publish a daily note
 

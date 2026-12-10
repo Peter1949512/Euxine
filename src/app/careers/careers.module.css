@@ -1,150 +1,327 @@
+.careers {
+  display: grid;
+  gap: clamp(3.5rem, 7vw, 7rem);
+}
+
 .hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  container-type: inline-size;
-  gap: clamp(1.5rem, 4vw, 3rem);
-  padding: clamp(1rem, 4vw, 3rem);
-  background: linear-gradient(115deg, #0e1826 20%, #101e30 66%, #142a3c);
+  min-height: clamp(22rem, 48vw, 38rem);
+  align-items: center;
+  padding-block: 3.5rem;
 }
 
-.intro {
-  max-width: 28rem;
-}
-
-.intro h1 {
-  margin-bottom: .45rem;
-  font-size: clamp(2.65rem, 7vw, 5rem);
-  font-weight: 680;
-  line-height: 1;
-  letter-spacing: -.065em;
-}
-
-.intro p {
-  color: #b6c9dc;
-  font-size: clamp(.925rem, 2vw, 1.1rem);
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-
-.orbit {
+.hero::before {
   position: absolute;
   z-index: -1;
-  top: -5rem;
-  right: clamp(-16rem, -14vw, -7rem);
-  display: grid;
-  width: clamp(28rem, 55vw, 54rem);
-  height: 22rem;
-  place-items: center;
-  transform: rotate(-24deg);
-  border: 1px solid #72d9ff38;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.orbit::before {
-  position: absolute;
-  inset: 2.5rem 3.75rem;
-  border: 1px solid #72d9ff42;
-  border-radius: 50%;
+  inset: 0;
+  background:
+    linear-gradient(0deg, var(--background), transparent 34%),
+    linear-gradient(90deg, var(--background) 3%, #080c12d9 37%, #080c121a 78%),
+    url("/flightline/careers-integration.webp") 70% 48% / cover no-repeat;
   content: "";
 }
 
-.planet {
-  width: 11rem;
-  aspect-ratio: 1;
-  border: 1px solid #81d7f073;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 25% 63%, #16274500 15%, #0d172f99 59%, #08111f 93%),
-    url("/flightline/planet-textures.webp") 0% 0% / 300% 200% #36798b;
-  box-shadow: 0 0 4rem #72d9ff26, inset -.85rem -.3rem 2rem #070f20aa;
+.heroContent {
+  max-width: 59rem;
 }
 
-.paths {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .65rem;
-}
-
-.path {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .7rem;
-  border: 1px solid #3a5369;
-  border-radius: .6rem;
-  background: #0f1b2aeb;
-  padding: .8rem .85rem;
+.hero h1,
+.detailHeading h1 {
+  max-width: 16ch;
+  color: var(--foreground);
+  font-size: clamp(2.5rem, 7vw, 6.25rem);
+  font-weight: 680;
+  line-height: .99;
+  letter-spacing: -.055em;
   overflow-wrap: anywhere;
 }
 
-.path:hover,
-.path:focus-visible {
-  border-color: #72d9ff;
-  background: #172a3a;
-}
-
-.pathIcon,
-.pathArrow {
-  width: 1.05rem;
-  height: 1.05rem;
-  color: var(--accent);
-}
-
-.pathArrow {
+.hero p,
+.detailHeading p {
+  max-width: 36rem;
+  margin-top: 1.25rem;
   color: var(--muted);
+  font-size: clamp(.98rem, 1.5vw, 1.12rem);
+  line-height: 1.65;
 }
 
-.path strong,
-.path small {
-  display: block;
-}
-
-.path strong {
-  font-size: .95rem;
-  font-weight: 650;
-}
-
-.path small {
-  margin-top: .1rem;
-  color: var(--muted);
-  font-size: .8rem;
-  line-height: 1.4;
-}
-
-.boardLink {
+.paths {
   display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.65rem;
+  margin-top: 1.4rem;
+}
+
+.paths a,
+.backLink,
+.textButton,
+.more {
+  display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  padding: .55rem 1rem;
+  gap: .45rem;
   color: var(--accent);
-  font-size: .875rem;
+  font-size: .92rem;
+  text-underline-offset: .25em;
 }
 
-.boardLink:hover {
-  background: var(--surface-raised);
-  text-decoration: underline;
-  text-underline-offset: .2em;
+.paths a:hover,
+.backLink:hover,
+.textButton:hover,
+.more:hover { text-decoration: underline; }
+
+.section { scroll-margin-top: 2rem; }
+
+.section h2,
+.jobDescription h2 {
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 640;
+  letter-spacing: -.035em;
 }
 
-.boardLink:focus-visible {
-  outline-offset: -2px;
+.sectionIntro,
+.descriptionSource {
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.6;
 }
 
-@container (max-width: 42rem) {
-  .paths {
-    grid-template-columns: 1fr;
-    max-width: 32rem;
+.coverage {
+  margin-block: 1.25rem 0;
+  max-width: 72rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.coverage summary { cursor: pointer; padding-block: .75rem; }
+.coverage summary span { margin-inline-start: .65rem; }
+
+.sourceList { padding-bottom: .6rem; }
+.sourceList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: .2rem .8rem;
+  border-top: 1px solid var(--border);
+  padding-block: .58rem;
+}
+.sourceEmployer { color: var(--foreground); }
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  gap: .95rem;
+  margin-block: 1.5rem 1rem;
+}
+
+.control {
+  display: grid;
+  min-width: 0;
+  gap: .34rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.control input,
+.control select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .45rem .25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: .91rem;
+}
+
+.control input::placeholder { color: var(--muted); }
+.control input:focus-visible,
+.control select:focus-visible { border-color: var(--accent); }
+.select,
+.search { position: relative; }
+.select select { appearance: none; cursor: pointer; padding-inline-end: 1.15rem; }
+.select svg,
+.search svg {
+  position: absolute;
+  inset-block-start: 50%;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.select svg { inset-inline-end: .06rem; }
+.search svg { inset-inline-start: .15rem; }
+.search input { padding-inline-start: 1.5rem; }
+
+.resultBar {
+  display: flex;
+  min-height: 2.7rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.boardMessage {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.textButton,
+.more { cursor: pointer; }
+.more { margin-top: .7rem; }
+
+.jobList {
+  border-block: 1px solid var(--border);
+}
+
+.jobList li + li { border-top: 1px solid var(--border); }
+
+.jobRow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, .9fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding: 1rem .2rem;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.jobRow:hover { background: #adceea0a; }
+.jobRow:focus-visible { outline-offset: 2px; }
+
+.jobIdentity,
+.jobAttributes,
+.jobDates { overflow-wrap: anywhere; }
+
+.jobIdentity h3 {
+  font-size: clamp(.94rem, 1.6vw, 1.08rem);
+  font-weight: 610;
+  line-height: 1.3;
+}
+
+.jobIdentity p,
+.jobAttributes,
+.jobDates { color: var(--muted); font-size: .82rem; line-height: 1.42; }
+.jobIdentity p { margin-top: .3rem; }
+.jobAttributes span,
+.jobDates span { display: block; }
+.jobArrow { color: var(--muted); }
+.jobRow:is(:hover, :focus-visible) :is(h3, .jobArrow) { color: var(--accent); }
+
+.employerHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .85rem;
+}
+
+.sectorFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1rem;
+}
+
+.sectorFilter button {
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-size: .86rem;
+  cursor: pointer;
+}
+
+.sectorFilter button:is(:hover, [aria-pressed="true"]) { color: var(--accent); }
+.sectorFilter button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .3em; }
+
+.employerList { border-bottom: 1px solid var(--border); }
+.employerList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: .45rem 1.25rem;
+  padding-block: .875rem;
+  border-top: 1px solid var(--border);
+}
+.employerList h3 { font-weight: 630; }
+.employerList p { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.employerList h3 + p { margin-top: .2rem; }
+
+.detail {
+  padding-block: 1rem 4rem;
+  max-width: 68rem;
+}
+
+.detailHeading { margin-top: 1.65rem; }
+.detailHeading h1 { font-size: clamp(2.1rem, 6vw, 4.75rem); max-width: 24ch; }
+.detailHeading p { margin-block: 0 .8rem; }
+.detailHeading h1 + p { margin-top: .9rem; }
+
+.apply {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .55rem;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: .94rem;
+  font-weight: 640;
+}
+.apply:hover { color: var(--foreground); }
+
+.detailFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .85rem 2rem;
+  margin-top: 2rem;
+  padding-block: 1.3rem;
+  border-block: 1px solid var(--border);
+}
+.detailFacts dt { color: var(--muted); font-size: .78rem; }
+.detailFacts dd { margin-top: .25rem; font-size: .94rem; }
+.jobDescription { margin-top: 2rem; max-width: 72ch; }
+.jobDescription p:not(.descriptionSource) {
+  margin-top: 1rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (max-width: 850px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters .control:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 650px) {
+  .hero { min-height: 20rem; padding-block: 3rem; }
+  .hero::before {
+    background:
+      linear-gradient(0deg, var(--background), transparent 42%),
+      linear-gradient(90deg, #080c12f2 5%, #080c1266),
+      url("/flightline/careers-integration.webp") 61% 50% / cover no-repeat;
   }
+  .paths { gap: .15rem 1rem; }
+  .jobRow {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: .6rem;
+  }
+  .jobIdentity { grid-column: 1 / span 2; }
+  .jobArrow { grid-area: 1 / 3; }
+  .employerList li { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 560px) {
-  .orbit {
-    top: -8.5rem;
-    right: -18rem;
-    opacity: .38;
-  }
+@media (max-width: 390px) {
+  .sourceList li { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .sourceList li span:last-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jobRow { transition: none; }
 }

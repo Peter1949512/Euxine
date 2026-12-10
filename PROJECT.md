@@ -2,13 +2,13 @@
 
 ## Product mandate
 
-Build, maintain, and operate a web application for aerospace, defense, and commercial space market intelligence. Flightline is the product name. Euxine is the repository name. The application combines public equity and valuation data, federal contract awards, upcoming orbital launches, a source-linked editorial briefing, and finance and recruiting tools in one workspace. A reader should be able to move from a stock or sector move to the underlying company, contract, launch, or filing, then use the tools to evaluate a program or prepare for an industry role.
+Flightline is a public workspace for aerospace engineering students and working engineers. Euxine is the repository name. Lead with three workflows: find engineering jobs, prepare for technical interviews, and calculate engineering quantities. Existing market data, awards, launches, briefings, and financial calculators are secondary research destinations.
 
-The owner wants autonomous execution across architecture, data integration, frontend verification, and daily operations. Make routine implementation decisions and work through verification and recoverable errors. Check in briefly when an API key, deployment target, or design decision is genuinely required. The owner confirmed that the feeds and interactions should work first, followed by a richer interactive UI pass. A functioning local build is a milestone. Completion of an improvement includes its ordinary user workflow and verification.
+The owner wants autonomous implementation and verification. Make routine decisions and work through recoverable errors. Check in when an external credential, access decision, or deployment dependency genuinely blocks progress. Verify the ordinary user workflows alongside the production build.
 
-The product reference is Andra Markets. Apply its emphasis on interactive discovery, information-dense market dashboards, meaningful filters and charts, dated analysis, and visible source attribution. Andra’s interactive map highlights the path being explored and pairs the visual with direct links. Flightline applies that principle to an original solar-system design. [Andra Careers](https://andramarkets.com/careers/) · [Andra Tools](https://andramarkets.com/tools-map/) · [Andra Markets dashboards](https://andramarkets.com/dashboards/)
+Andra Markets is a visual and interaction reference. Its public pages use a quiet horizontal header, large typography, negative space, and interactive paths that highlight what the visitor is exploring. Flightline uses those principles in an original aerospace scene. [Andra Careers](https://andramarkets.com/careers/) · [Andra Tools](https://andramarkets.com/tools-map/)
 
-Careers is the current product priority. Help aerospace job seekers find openings at official sources, see published deadlines, explore employers, and prepare for interviews. Keep this release public and account-free, with applications handled by employers. The application tracker is outside the approved scope.
+Careers is the current product priority. List engineering openings directly on Flightline and let readers inspect the role before opening the official application. Keep job discovery and interview prep public and account-free. Applications are handled entirely by the employer.
 
 ## Repository and execution environments
 
@@ -29,23 +29,29 @@ pnpm start
 
 Run `pnpm start` after a successful build. `pnpm typecheck` generates Next.js route types and runs `tsc --noEmit`. Development and production build use Turbopack. The original managed shell blocked Turbopack's internal PostCSS loopback connection. A build with permitted loopback passed. A new environment should try the ordinary command first. If an environment restricts provider network access, the application can still be exercised through its labeled fallback states.
 
-## Institutional dark-mode design
+## Design direction
 
-- Use a dark neutral canvas, clearly divided panels, compact readable tables, strong heading hierarchy, restrained icons, tabular numerals, and a distinct treatment for source status and missing data. Prioritize dense but scannable information and functional controls.
-- The current Flightline mark and sidebar form the shared identity. **Explore** opens the solar-system home. **Careers**, **Stocks**, **Contract & Launch**, **Daily Briefing**, and **Quant** are direct destinations. The top bar identifies Aerospace, Defense, and Space and the U.S. market workspace. Navigation reflows at narrow widths. Wide tables keep their labels and use contained horizontal scrolling.
-- The current theme in `src/app/globals.css` uses background `#0d1219`, sidebar `#101720`, surface `#151e29`, raised surface `#1b2734`, border `#293748`, foreground `#eef3f9`, muted `#a4b3c5`, accent `#8ed8ff`, positive `#77ddb3`, negative `#ff979e`, and warning `#f2c682`. It uses a system sans-serif stack, compact date and source metadata, and visibly styled keyboard focus. Use the existing semantic palette and primitives for the next pass.
+- Use a slim horizontal header, unobtrusive navigation, and one visual focal point per screen. On the home page, the scene and header share the same dark canvas. Use generous space, typographic hierarchy, and fine rules to organize Careers, interview prep, and the engineering tools.
+- Animate the orbital scene in response to the user’s interest. Keep destinations legible, hit targets stable, and navigation operable by pointer, keyboard, and touch. Provide equivalent information and controls with reduced motion.
+- Reserve dense tables and status labels for data that benefits from them. Keep source names, dates, and availability visible beside the relevant records. Preserve contained horizontal scrolling for wide tables.
 - Express market direction with signed values as well as color. Display absent numerics as an em dash. Use source names, dates, and explicit freshness text near their data. Editorial cards should foreground the headline, date, category, and actionable summary. Keep technical language where it clarifies the financial measure.
 - Preserve keyboard access, names for controls, skip navigation, semantic table headings, accessible scroll regions, chart names and a text summary, meaningful empty states, and visible validation. Avoid having typography, color, hover, or animation carry essential information by itself. Verify desktop and narrow layouts and check that data remains readable at system zoom.
 
 ## Product modules
 
-### Explore and Careers
+### Home, Careers, and Engineering Tools
 
-**Routes** `/` and `/careers`. The home opens an animated solar system with Careers featured. Each planet leads to its destination, and a direct list provides the same routes. Keep keyboard, touch, and reduced-motion use first-class. The Careers hub offers three paths. Find Jobs links to official employer boards, Explore Employers browses the directory by sector, and Interview Prep brings the existing role guides and practice prompts into the hub.
+**Home** `/` introduces engineering jobs, technical interviews, and engineering tools through an interactive orbital scene and direct header navigation.
 
-Current guides cover aerospace equity research, program finance and FP&A, contracts and capture, and space venture and corporate development. Keep the guides actionable with the work each role does, a realistic portfolio project, role-specific interview practice, and source material. Examples span a two-company comp sheet and segment bridge, program performance and forecast work, contract/bid analysis, and a space venture diligence case.
+**Careers** `/careers` shows current engineering postings and employer coverage. Users can search and filter openings, inspect a posting on Flightline, and use Apply to open the employer’s application. Show deadlines from source data and use **Deadline not listed** when the employer provides none. Keep employer boards visible for finding additional openings or checking a feed that could not refresh.
 
-### 1. Aerospace Equity & Valuation Dashboard
+**Interview Prep** `/careers#interview-prep` covers engineering disciplines. Original practice scenarios include the skill being tested, answer reasoning, a follow-up, and technical references. Attribute any reported employer questions to their sources and preserve the distinction from authored practice.
+
+**Engineering Tools** `/tools` provides interactive atmosphere and Mach, thermal resistance, and circular orbit calculations. Show the input units, validity bounds, equations, assumptions, and limitations near each result. Keep the models suitable for preliminary engineering and learning.
+
+### Secondary research modules
+
+#### 1. Aerospace Equity & Valuation Dashboard
 
 **Route** `/stocks`. Track public defense primes and commercial-space equities. The original ticker universe is a deliberate requirement and the current domain list follows it.
 
@@ -69,14 +75,14 @@ The current dashboard has coverage, breadth, and top-performer metrics, a panel 
 
 The chart also offers **ticker comparison** for multiple watchlist names over the same range. Comparison uses common Eastern trading sessions for its baseline and endpoint, preserves gaps between them, and shows each instrument's source and period return. When source-backed histories are available, sample histories are excluded from their comparison. An all-sample comparison is labeled as illustrative. Switch back to the single-name view for the price chart.
 
-### 2. Contract & Launch Intelligence Tracker
+#### 2. Contract & Launch Intelligence Tracker
 
 **Route** `/intelligence`. Show recent contract awards from the U.S. Department of Defense and NASA alongside an orbital launch manifest. Both panels load together, and award and launch source states are independent.
 
 - **Contracts.** Call USAspending for new contract awards from the two top-tier awarding agencies. The controls are All agencies, DoD, and NASA. Include recipient, agency, base obligation date, aggregate award amount in USD, award description, and source record link. The DoD and NASA feeds remain independent so one can be fresh while another is cached or illustrative. Display the aggregate amount as the award-level figure. In editorial, separately attribute contract ceilings, estimated mission value, optional scope, and funds obligated when those distinctions matter. Base-obligation dates and agency announcement dates can differ. DoD disclosure delays make agency announcements the preferred source for time-sensitive daily stories.
 - **Launches.** Use Launch Library 2's upcoming orbital list. Show mission, provider, vehicle and pad details, planned launch, status, and record link. Current search matches mission, provider, vehicle, pad, or status. Honor the provider's date precision. Tentative dates may be available only as a day, month, quarter, or year. Time-of-day entries use Eastern Time. State that estimated launch dates can change. Preserve a useful message for an empty provider result and for a search with no matches.
 
-### 3. Daily Aerospace Briefing Feed
+#### 3. Daily Aerospace Briefing Feed
 
 **Routes** `/briefing` and `/briefing/[slug]`. Publish institutional-style daily market notes, earnings-call takeaways, and major M&A or funding coverage. Current categories are **Daily note**, **Earnings**, and **M&A and funding**. All articles are ordered newest first. In the unfiltered view, the latest article receives additional visual emphasis. Category URLs use `?category=daily`, `?category=earnings`, and `?category=deals`. Article pages have category, editorial date, headline, summary, Markdown analysis, and named source links.
 
@@ -84,13 +90,13 @@ The initial content is source-backed. The December 9, 2026 note covers the Decem
 
 The publication store is `content/briefings`. Pages read it dynamically using the Node filesystem. A valid new file appears on the next request without an app rebuild in a running checkout that sees the directory. Malformed records are ignored, article lookup validates the slug and returns 404 when missing, and rendering limits links to HTTPS, skips raw HTML, and suppresses embedded images. Source URLs must be credential-free HTTPS. Production entries require at least one valid source. Sample editorial entries carry a visible sample flag. See the publication contract and operational routine below.
 
-### 4. Aerospace Finance & Quant Tools
+#### 4. Aerospace Finance & Quant Tools
 
 **Route** `/quant`. Interactive program valuation and backlog-to-revenue coverage.
 
 - **Program DCF.** Display amounts in USD millions. Inputs are upfront development outlay, year-one free cash flow, annual growth rate, annual discount rate, and whole-year forecast horizon. Blank outlay and growth default to zero. The outlay occurs now. Free cash flows arrive at year-end, begin growing in year two, and have zero terminal value in this implementation. Use consistent nominal or real cash flows and rates. For growth `g` and discount `r` expressed as decimals, `FCF[t] = FCF[1] × (1 + g)^(t - 1)` and `NPV = Σ FCF[t] / (1 + r)^t - outlay`. Output the operating present value, program NPV, and the expandable annual cash-flow and discount schedule. Support negative FCF and a zero discount rate. Reject outlay below zero, growth below −100%, discount below zero, non-finite inputs, forecast lengths outside 1–50 whole years, and numeric overflow.
 - **Backlog coverage.** Divide reported backlog by trailing twelve-month revenue for the same company or segment in the same units. Display the result as a multiple. Accept zero backlog, require strictly positive annual revenue, and handle invalid and overflowing inputs. Explain that differences in issuer definitions, options, funded amounts, cancellations, and delivery timing affect comparison. The ratio describes coverage; conversion timing depends on contract deliveries.
-- **Interview prep.** The Quant page links to the career guides in `/careers#interview-prep`.
+- The Quant page links to the engineering calculators at `/tools`.
 
 The initial DCF example uses an $80M outlay, $32M in year-one FCF, 5% growth, a 10% discount rate, and eight forecast years. The initial backlog example uses $6,400M backlog and $2,100M in trailing annual revenue. Calculators update locally as inputs change and report field-specific validation beside the assumptions.
 
@@ -126,6 +132,14 @@ Use typed server-only adapters to normalize upstream data. Dynamic Server Compon
 | `BriefingNote` | `slug`, Eastern calendar `date`, `category`, `title`, `summary`, `sample`, `sources`, and Markdown `body`. |
 
 Treat zero as a valid value where the metric permits it and use `null` for unavailable numerics or timestamps. Keep UTC instants in the data layer and render market times with `America/New_York`. Preserve date-only values as calendar dates to avoid timezone shifts. Distinguish provider observation time from retrieval time, feed cache age, an agency announcement date, and the editorial issue date.
+
+### Engineering job feeds
+
+`src/lib/server/jobs.ts` integrates public Greenhouse, Lever, Ashby, and Pinpoint boards. The shared contract in `src/lib/jobs.ts` keeps a stable employer-scoped ID, employer, title, location, inferred discipline and seniority, source timestamps, the published deadline when available, and the official application URL. Listing descriptions are rendered as text on the detail page. Only fields needed for discovery are sent to the client job list.
+
+Coverage lists each integrated employer and its last successful check. The service caches each board independently for 30 minutes. A failed refresh may use a labeled cached result for up to 24 hours. A board without usable data shows as unavailable. Omit postings with expired published deadlines. A confirmed removed role returns 404. Employer boards listed outside the integrated coverage remain direct references for finding other roles.
+
+Use Node's `NODE_USE_ENV_PROXY=1` when testing the public feeds from a managed Cloud shell that supplies HTTP proxy settings. Launch the same Next.js application without that Cloud-specific flag on Vercel.
 
 ## Standing daily operations
 
@@ -163,82 +177,19 @@ Akritas is the owner's Dot agent. For local development, Akritas can continue th
 
 The agreed scheduler transition is to keep the existing local heartbeat active during a coding handoff. When a replacement publisher is ready to assume the same weekday duty, pause the old heartbeat before activating the replacement. After confirming a replacement issue reached the live feed, retire the old schedule as appropriate. Cloud work can continue while the PC is off, provided the code and runtime are in the cloud and the publisher can write to the app's actual content store. Establish the cloud publishing schedule and write destination alongside the cloud development environment if off-PC publication is required.
 
-## Current tracked file structure
+## Code map
 
-```text
-Euxine/
-├── .gitattributes
-├── .gitignore
-├── AGENTS.md
-├── PROJECT.md
-├── README.md
-├── eslint.config.mjs
-├── next.config.ts
-├── package.json
-├── pnpm-lock.yaml
-├── postcss.config.mjs
-├── tsconfig.json
-├── public/flightline/
-│   ├── planet-textures.webp
-│   └── starfield.webp
-├── content/
-│   └── briefings/
-│       ├── 2026-11-09-rocket-lab-earnings.md
-│       ├── 2026-12-03-safran-theon.md
-│       └── 2026-12-09.md
-└── src/
-    ├── app/
-    │   ├── api/
-    │   │   ├── awards/route.ts
-    │   │   ├── equities/route.ts
-    │   │   ├── history/route.ts
-    │   │   └── launches/route.ts
-    │   ├── briefing/
-    │   │   ├── [slug]/page.tsx
-    │   │   └── page.tsx
-    │   ├── careers/
-    │   │   ├── careers.module.css
-    │   │   └── page.tsx
-    │   ├── intelligence/page.tsx
-    │   ├── quant/page.tsx
-    │   ├── stocks/page.tsx
-    │   ├── globals.css
-    │   ├── layout.tsx
-    │   └── page.tsx
-    ├── components/
-    │   ├── briefing/briefing-meta.tsx
-    │   ├── careers/
-    │   │   ├── career-guides.tsx
-    │   │   ├── employer-directory.tsx
-    │   │   └── employers.ts
-    │   ├── equities/
-    │   │   ├── equity-dashboard.tsx
-    │   │   ├── history-data.ts
-    │   │   └── price-comparison.tsx
-    │   ├── home/
-    │   │   ├── orbit-home.module.css
-    │   │   └── orbit-home.tsx
-    │   ├── intelligence/
-    │   │   ├── contract-awards.tsx
-    │   │   └── launch-manifest.tsx
-    │   ├── portal/
-    │   │   ├── feed-status.tsx
-    │   │   ├── navigation.tsx
-    │   │   └── page-heading.tsx
-    │   └── quant/
-    │       └── calculators.tsx
-    └── lib/
-        ├── domain.ts
-        ├── format.ts
-        ├── quant.ts
-        └── server/
-            ├── briefings.ts
-            ├── cache.ts
-            ├── equities.ts
-            └── intelligence.ts
-```
+| Area | Location |
+| --- | --- |
+| Shared shell and home | `src/app/layout.tsx`, `src/app/page.tsx`, `src/components/home`, and `src/components/portal` |
+| Careers and job detail | `src/app/careers` and `src/components/careers` |
+| Engineering tools | `src/app/tools`, `src/components/tools`, and the pure calculations in `src/lib/engineering.ts` |
+| Provider adapters | `src/lib/server` and the legacy read endpoints in `src/app/api` |
+| Secondary research routes | `src/app/stocks`, `src/app/intelligence`, `src/app/briefing`, and `src/app/quant` |
+| Editorial content | `content/briefings` |
+| Original aerospace imagery | `public/flightline` |
 
-`src/app` owns route entry points, shared layout, and styling. `src/components` holds module-specific interactive surfaces and shared portal UI. `src/lib` holds shared domain types, formatting, and pure calculation logic. `src/lib/server` holds provider adapters, caching, and the briefing reader. `AGENTS.md` is the repository's coding guidance. `README.md` is the quick-start and publishing reference. `.gitattributes` normalizes text to LF. Git ignores installed dependencies, `.next`, output, coverage, caches, local environment files, generated Next.js type metadata, and logs.
+`AGENTS.md` contains repository coding guidance. `README.md` covers quick start, routes, and publishing. The lockfile and version declarations define the development stack.
 
 ## Build sequence, verification, and remaining work
 
@@ -259,16 +210,17 @@ Implementation order was the main shell and Equity Dashboard, followed by Contra
 
 For frontend verification, run lint, typecheck, and the production build. Check the ticker and range controls, common-session normalization and tooltip values, narrow-screen overflow and keyboard flow, and an unavailable history series. Recheck filters, source labels, article links, and calculator inputs across the other routes. Verify invalid history parameters and one provider degradation case when changing shared data or presentation logic.
 
-### Careers-first release schedule
+### Engineering-first release checkpoints
 
-Each milestone ends with a Vercel preview review. Treat the milestones as checkpoints rather than calendar dates. Finish the current milestone and share the build, browser results, and review steps before starting the next.
+| Workflow | Acceptance check |
+| --- | --- |
+| Home and navigation | Open the original aerospace scene on desktop and mobile. Reach Careers, Interview Prep, and Tools with visible keyboard focus and touch. Verify interactions with reduced motion and check for horizontal overflow. |
+| Live engineering jobs | Search and filter real openings by employer, discipline, location, and level. Open a detail page on Flightline. Compare its content with the source and verify that Apply opens the official employer posting. Check coverage, missing deadlines, expired postings, and provider failures. |
+| Technical interview preparation | Choose a discipline and level, open a scenario, and check its skill, reasoning, follow-up, and technical reference. Keep the content focused on engineering work. |
+| Engineering tools | Enter known values and inspect calculated results and units. Try an invalid input and verify the error and recovery. Confirm that assumptions and model limits remain easy to find. |
+| Integration and release | Run lint, typecheck, and a production build. Smoke test the ordinary workflows and legacy routes. After deploying, test the public entry points and a real job on Vercel. |
 
-| Status | Milestone | Build scope | Preview review |
-| --- | --- | --- | --- |
-| Complete | **1. Solar-system home and Careers hub** | Feature Careers among five linked planets. Add responsive motion, keyboard and touch paths, reduced-motion support, and a direct directory. Launch a standalone Careers hub with official employer boards, employer discovery, and existing interview guides. Move the equity dashboard to `/stocks`. | Open `/` and `/careers` on desktop and mobile. Explore a planet by pointer and keyboard, try reduced motion, then open an employer’s job board and an interview guide. Confirm the existing Stocks chart still works. |
-| Next | **2. Live jobs pilot** | Start with 10–15 employers across aviation, defense, and space. Import openings from official sources where supported. Filter by employer, role, location, and seniority. Include direct apply links, source and last-checked dates, and the published deadline or **Deadline not listed**. | Compare several listings with their official sources. Verify one published deadline and one listing with no date. |
-| Planned | **3. Interview preparation bank** | Add searchable preparation by employer, role, discipline, and seniority. Distinguish attributed interview reports from original practice questions. | Pick a target employer and role. Check relevance, attribution, and the practice workflow. |
-| Planned | **4. Coverage expansion and release verification** | Add employers across primes, suppliers, and startups. Publish coverage and refresh status, handle duplicate and expired postings, and verify production behavior on Vercel. | Spot-check new employers and closed postings, then run through finding a job, opening the official application, and preparing for an interview. |
+Support more employers by verifying a public listing source, mapping it to the shared job contract, and checking representative postings before advertising coverage. Attribute company-specific interview reports only when an actual source supports them.
 
 ### Phase 4 — Verified operations and unattended publishing (after Careers)
 

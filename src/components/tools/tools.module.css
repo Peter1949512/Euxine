@@ -1,0 +1,153 @@
+.tools {
+  width: min(100% - 2.5rem, 74rem);
+  margin-inline: auto;
+  padding-block: clamp(3.5rem, 8vw, 7rem) 5rem;
+  overflow-wrap: anywhere;
+}
+
+.intro { margin-bottom: clamp(2.5rem, 6vw, 4.75rem); }
+
+.intro h1 {
+  max-width: 16ch;
+  font-size: clamp(2.6rem, 7vw, 5.75rem);
+  font-weight: 620;
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+
+.intro p,
+.tool > p {
+  max-width: 58ch;
+  margin-top: 1rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.intro p { font-size: clamp(1.05rem, 2vw, 1.2rem); }
+
+.jumpLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.6rem;
+  margin-top: 1.5rem;
+  font-size: .94rem;
+}
+
+.jumpLinks a,
+.method a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: .3em;
+  transition: text-decoration-color .2s ease;
+}
+
+.jumpLinks a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.jumpLinks a:hover, .method a:hover { text-decoration-color: currentColor; }
+
+.tool {
+  border-top: 1px solid var(--border);
+  padding-block: clamp(1.8rem, 5vw, 3.4rem);
+  scroll-margin-top: 6rem;
+}
+
+.tool h2 {
+  font-size: clamp(1.65rem, 3.8vw, 2.65rem);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.13;
+}
+
+.tool > p { margin-top: .6rem; }
+
+.calculator {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.6rem, 6vw, 5rem);
+  margin-block: 1.65rem 1.9rem;
+}
+
+.inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; }
+.field { min-width: 0; }
+.field label { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .875rem; }
+
+.field input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .35rem .45rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input:hover { border-color: var(--muted); }
+.field input[aria-invalid="true"] { border-color: var(--negative); }
+.field .error { margin-top: .4rem; color: var(--negative); font-size: .8rem; }
+
+.readings { border-inline-start: 1px solid var(--border); padding-inline-start: clamp(1rem, 3vw, 2rem); }
+
+.output {
+  display: block;
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.output strong {
+  display: block;
+  margin-top: .1rem;
+  color: var(--accent);
+  font-size: clamp(2rem, 4.3vw, 3.35rem);
+  font-weight: 560;
+  letter-spacing: -.07em;
+  line-height: 1.1;
+}
+
+.secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem 1rem;
+  margin-top: 1rem;
+  font-size: .85rem;
+}
+
+.secondary dt { color: var(--muted); }
+.secondary dd { font-variant-numeric: tabular-nums; }
+
+.thermalProfile { margin-block-start: 1.2rem; padding-inline-start: clamp(1rem, 3vw, 2rem); }
+.thermalProfile h3 { margin-block-end: .65rem; font-size: .9rem; font-weight: 580; }
+.thermalProfile ul { display: grid; gap: .55rem; }
+
+.thermalProfile li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .18rem .5rem;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.thermalProfile li > span:nth-child(2) { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.track { grid-column: 1 / -1; height: .2rem; background: var(--border); }
+.track span { display: block; height: 100%; background: var(--accent); }
+
+.method { width: min(100%, 64ch); font-size: .9rem; line-height: 1.6; }
+.method summary { width: fit-content; min-height: 2rem; padding-block: .25rem; cursor: pointer; }
+.method p { margin-top: .55rem; color: var(--muted); }
+.method li { margin-top: .35rem; }
+
+@media (max-width: 620px) {
+  .calculator { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .thermalProfile { padding-inline-start: 0; }
+}
+
+@media (max-width: 380px) {
+  .tools { width: min(100% - 2rem, 74rem); }
+  .inputs { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jumpLinks a, .method a { transition: none; }
+}

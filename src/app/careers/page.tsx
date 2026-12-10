@@ -1,70 +1,49 @@
-import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Building2, MessageSquareText } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { CareerGuides } from "@/components/careers/career-guides";
 import { EmployerDirectory } from "@/components/careers/employer-directory";
-import { employers, employerSectors } from "@/components/careers/employers";
+import { JobsBoard } from "@/components/careers/jobs-board";
+import { getEngineeringJobs } from "@/lib/server/jobs";
 import styles from "./careers.module.css";
 
 export const metadata = {
-  title: "Careers",
-  description: "Explore aerospace, defense, and space employers, official job boards, and role-specific interview practice.",
+  title: "Engineering Careers",
+  description: "Find aerospace engineering jobs, explore employers, and practice for technical interviews.",
 };
-
-const paths = [
-  { title: "Find Jobs", target: "find-jobs", description: "Go to official job boards", icon: BriefcaseBusiness },
-  { title: "Explore Employers", target: "explore-employers", description: "Browse organizations by sector", icon: Building2 },
-  { title: "Interview Prep", target: "interview-prep", description: "Practice role-specific cases", icon: MessageSquareText },
-];
 
 export default function CareersPage() {
   return (
-    <div className="grid min-w-0 gap-8 sm:gap-10">
-      <header className={`panel ${styles.hero}`}>
-        <div className={styles.orbit} aria-hidden="true"><div className={styles.planet} /></div>
-        <div className={styles.intro}>
-          <h1>Careers</h1>
-          <p>Find your next role in aerospace, defense, or commercial space.</p>
+    <div className={styles.careers}>
+      <header className={styles.hero}>
+        <div className={styles.heroContent}>
+          <h1>Careers in<br />aerospace engineering</h1>
+          <p>Find technical roles, explore employers, and prepare for engineering interviews.</p>
+          <nav className={styles.paths} aria-label="Careers sections">
+            <a href="#find-jobs">Find jobs <ArrowDown aria-hidden="true" size={14} /></a>
+            <a href="#explore-employers">Explore employers <ArrowDown aria-hidden="true" size={14} /></a>
+            <a href="#interview-prep">Interview prep <ArrowDown aria-hidden="true" size={14} /></a>
+          </nav>
         </div>
-        <nav aria-label="Careers sections" className={styles.paths}>
-          {paths.map(({ title, target, description, icon: Icon }) => (
-            <a
-              className={styles.path}
-              href={`#${target}`}
-              key={target}
-              aria-labelledby={`${target}-link-title`}
-              aria-describedby={`${target}-link-description`}
-            >
-              <Icon aria-hidden="true" className={styles.pathIcon} />
-              <span>
-                <strong id={`${target}-link-title`}>{title}</strong>
-                <small id={`${target}-link-description`}>{description}</small>
-              </span>
-              <ArrowDownRight aria-hidden="true" className={styles.pathArrow} />
-            </a>
-          ))}
-        </nav>
       </header>
-      <section id="find-jobs" className="scroll-mt-4" tabIndex={-1} aria-labelledby="find-jobs-heading">
-        <h2 id="find-jobs-heading" className="text-xl font-semibold tracking-tight">Find Jobs</h2>
-        <p className="mt-1 mb-4 text-sm text-muted">Check current openings and application requirements on each employer’s career site.</p>
-        <div className="grid items-start gap-3 md:grid-cols-3">
-          {employerSectors.map((sector) => (
-            <div key={sector} className="panel">
-              <h3 className="border-b border-border bg-sidebar/60 px-4 py-3 text-sm font-semibold">{sector}</h3>
-              <ul role="list" className="divide-y divide-border">
-                {employers.filter((employer) => employer.sector === sector).map(({ name, careers }) => (
-                  <li key={name}>
-                    <a className={styles.boardLink} href={careers}>
-                      {name} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <section id="find-jobs" tabIndex={-1} className={styles.section} aria-labelledby="find-jobs-heading">
+        <h2 id="find-jobs-heading">Engineering openings</h2>
+        <p className={styles.sectionIntro}>Browse job details here and apply directly with the employer.</p>
+        <Suspense fallback={<p className={styles.boardMessage} role="status">Checking employer job boards…</p>}>
+          <Openings />
+        </Suspense>
       </section>
       <EmployerDirectory />
       <CareerGuides />
     </div>
   );
+}
+
+async function Openings() {
+  await connection();
+  const { jobs, sources } = await getEngineeringJobs();
+  const listings = jobs.map(({ id, title, employer, location, seniority, discipline, postedAt, deadline }) => ({
+    id, title, employer, location, seniority, discipline, postedAt, deadline,
+  }));
+  return <JobsBoard listings={listings} sources={sources} />;
 }
