@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,14 +23,15 @@ export default async function BriefingArticle({ params }: PageProps) {
   if (!note) notFound();
 
   return (
-    <article className="max-w-5xl">
-      <Link href="/briefing" className="mb-6 inline-block text-sm font-semibold text-accent hover:underline">
+    <article className="max-w-5xl wrap-anywhere">
+      <Link href="/briefing" className="mb-5 inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-accent underline-offset-3 hover:underline">
+        <ArrowLeft aria-hidden="true" className="size-4" />
         All briefings
       </Link>
       <div className="mb-3"><BriefingMeta note={note} /></div>
       <PageHeading title={note.title} description={note.summary} />
       <div className="panel p-5 leading-relaxed sm:p-8">
-        <div className="max-w-[70ch] space-y-4 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-3 [&_h2]:mt-7 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc">
+        <div className="max-w-[70ch] space-y-4 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-3 [&_h2]:mt-7 [&_h2]:text-lg [&_h2]:font-semibold [&_h2:first-child]:mt-0 [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc">
           <Markdown
             skipHtml
             disallowedElements={["img"]}
@@ -41,11 +43,11 @@ export default async function BriefingArticle({ params }: PageProps) {
           </Markdown>
         </div>
         {note.sources.length > 0 && (
-          <section aria-labelledby="briefing-sources" className="mt-8 border-t border-border pt-5">
+          <section aria-labelledby="briefing-sources" className="mt-8 max-w-[70ch] border-t border-border pt-5">
             <h2 className="mb-2 text-sm font-semibold text-muted" id="briefing-sources">Sources</h2>
             <ul className="space-y-2 text-sm">
               {note.sources.map((source) => (
-                <li key={source.url}><a className="text-accent underline-offset-3 hover:underline" href={source.url}>{source.name}</a></li>
+                <li key={source.url}><a className="text-accent underline decoration-accent/45 underline-offset-3 hover:decoration-accent" href={source.url}>{source.name}</a></li>
               ))}
             </ul>
           </section>

@@ -25,32 +25,34 @@ export default async function BriefingPage({ searchParams }: {
   return (
     <>
       <PageHeading title="Daily Briefing" description="Market notes, earnings takeaways, and deal coverage." />
-      <nav aria-label="Briefing category" className="mb-6 flex flex-wrap gap-2">
-        {filters.map(({ label, value }) => (
-          <Link
-            key={label}
-            href={value ? { pathname: "/briefing", query: { category: value } } : "/briefing"}
-            aria-current={value === selected.value ? "page" : undefined}
-            className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-muted transition-colors hover:border-accent hover:text-foreground aria-[current=page]:border-accent/40 aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+        <nav aria-label="Briefing category" className="segment">
+          {filters.map(({ label, value }) => (
+            <Link
+              key={label}
+              href={value ? { pathname: "/briefing", query: { category: value } } : "/briefing"}
+              aria-current={value === selected.value ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <p className="text-sm text-muted tabular-nums" role="status">{visible.length} {visible.length === 1 ? "article" : "articles"}</p>
+      </div>
       {visible.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 min-[1000px]:grid-cols-2">
           {visible.map((note, index) => (
             <article
               key={note.slug}
-              className={`panel relative p-5 transition-colors hover:border-accent/40 sm:p-6 ${index === 0 && !selected.value ? "bg-linear-to-br from-accent/10 to-surface md:col-span-2" : ""}`}
+              className={`panel p-4 transition-colors focus-within:border-accent/40 hover:border-accent/40 sm:p-5 ${index === 0 && !selected.value ? "bg-linear-to-br from-accent/10 to-surface min-[1000px]:col-span-2" : ""}`}
             >
               <BriefingMeta note={note} />
-              <h2 className="mt-2 text-xl leading-snug font-semibold tracking-tight">
-                <Link href={`/briefing/${note.slug}`} className="hover:text-accent before:absolute before:inset-0">
+              <h2 className="mt-2 wrap-anywhere text-xl leading-snug font-semibold tracking-tight">
+                <Link href={`/briefing/${note.slug}`} className="underline decoration-border underline-offset-4 hover:text-accent hover:decoration-accent">
                   {note.title}
                 </Link>
               </h2>
-              <p className="mt-2 max-w-3xl leading-relaxed text-muted">{note.summary}</p>
+              <p className="mt-2 max-w-[70ch] wrap-anywhere text-sm leading-relaxed text-muted">{note.summary}</p>
             </article>
           ))}
         </div>

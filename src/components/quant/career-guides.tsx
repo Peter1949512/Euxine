@@ -39,23 +39,27 @@ export function CareerGuides() {
       <h2 id="career-guides-heading" className="mb-4 text-xl font-semibold tracking-tight">Career and recruiting guides</h2>
       <div className="grid gap-5 min-[1050px]:grid-cols-2">
         {careerGuides.map(({ title, roles, work, portfolio, exercise, resource }) => (
-          <article key={title} className="panel p-4 sm:p-5">
-            <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-            <p className="mt-1 text-sm text-accent">{roles}</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted">{work}</p>
-            <dl className="mt-4 grid gap-4 border-t border-border pt-4 text-sm leading-relaxed">
-              <div>
-                <dt className="font-semibold">Portfolio project</dt>
-                <dd className="mt-1 text-muted">{portfolio}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold">Practice interview</dt>
-                <dd className="mt-1 text-muted">{exercise}</dd>
-              </div>
-            </dl>
-            <a className="mt-4 inline-block text-sm text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent" href={resource.url}>
-              {resource.label}
-            </a>
+          <article key={title} className="panel flex flex-col">
+            <div className="p-4 sm:p-5">
+              <h3 className="text-base font-semibold tracking-tight">{title}</h3>
+              <p className="mt-1 text-sm text-accent">{roles}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{work}</p>
+              <dl className="mt-4 grid gap-4 border-t border-border pt-4 text-sm leading-relaxed">
+                <div>
+                  <dt className="font-semibold">Portfolio project</dt>
+                  <dd className="mt-1 text-muted">{portfolio}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">Practice interview</dt>
+                  <dd className="mt-1 text-muted">{exercise}</dd>
+                </div>
+              </dl>
+            </div>
+            <footer className="mt-auto border-t border-border px-4 py-3 sm:px-5">
+              <a className="text-sm text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent" href={resource.url}>
+                {resource.label}
+              </a>
+            </footer>
           </article>
         ))}
       </div>

@@ -59,7 +59,7 @@ The watchlist displays regular-session price, daily percentage move, market cap,
 
 The current dashboard has coverage, breadth, and top-performer metrics, a panel of the five largest absolute session moves, and a watchlist filter for All equities, Defense primes, or Commercial space. It sorts by watchlist order, market cap, or day change. Selecting a row symbol, mover, or chart dropdown selects the chart instrument. The initial chart is LMT over `3M`. Available ranges are `1M`, `3M`, `6M`, and `1Y`. The Recharts daily-close area chart has a named series, hover details, latest close, and signed return over the displayed window. The dashboard refreshes every five minutes while visible and has a manual refresh. New history requests abort superseded client requests. Source, freshness, and unavailable states are independent for the watchlist and chart.
 
-The next UI feature discussed is **ticker comparison**. Keep the single-name chart workflow and add a comparison mode for multiple names, for example LMT, RTX, and RKLB, on one percentage-return chart over the same range. The full comparison acceptance criteria are in the roadmap below.
+The chart also offers **ticker comparison** for multiple watchlist names over the same range. Comparison uses common Eastern trading sessions for its baseline and endpoint, preserves gaps between them, and shows each instrument's source and period return. When source-backed histories are available, sample histories are excluded from their comparison. An all-sample comparison is labeled as illustrative. Switch back to the single-name view for the price chart.
 
 ### 2. Contract & Launch Intelligence Tracker
 
@@ -192,7 +192,10 @@ Euxine/
     │   └── page.tsx
     ├── components/
     │   ├── briefing/briefing-meta.tsx
-    │   ├── equities/equity-dashboard.tsx
+    │   ├── equities/
+    │   │   ├── equity-dashboard.tsx
+    │   │   ├── history-data.ts
+    │   │   └── price-comparison.tsx
     │   ├── intelligence/
     │   │   ├── contract-awards.tsx
     │   │   └── launch-manifest.tsx
@@ -230,14 +233,12 @@ The Node server adapters, API routes, cache lifetimes, normalization, timeout be
 
 Implementation order was the main shell and Equity Dashboard, followed by Contract & Launch, Daily Briefing, and Quant & Careers. The initial four modules are usable. Local HTTP checks returned 200 for all four pages and the December 9 article, and an invalid history request returned 400. Browser checks exercised the six-row commercial-space filter, a ticker/range switch, the rendered Rocket Lab chart, NASA filter, launch-search empty state, one-result earnings filter, and calculator recalculation. The backlog example `600 / 200` yielded `3×`, zero annual revenue produced validation, and a one-year $100M cash flow at zero outlay and discount yielded $100M. Lint, TypeScript, and the production build passed. The latest chart pass moved ticker selection and period return directly into the chart panel.
 
-**Continue with ticker comparison and finish the cohesive UI pass.** The comparison view is the next product feature explicitly discussed. Use the existing watchlist, history data, date ranges, and chart utilities. Verify the following acceptance criteria.
+- [x] **Ticker comparison.** Compare watchlist symbols using one range control, an aligned percentage-return chart, per-symbol source status and returns, and a single-name price view. Use the existing history API and cache.
+- [x] **Cohesive UI pass.** Improve table scanning, visible filter state, keyboard access, and narrow layouts across Equity Dashboard, Contract & Launch, Daily Briefing, and Quant & Careers.
 
-1. One shared `1M`/`3M`/`6M`/`1Y` control, with keyboard-accessible add and remove controls for the existing watchlist and a clear single-ticker mode. Normalize each comparable series to percentage return using a common start trading session and identify the period and baseline. Preserve actual date alignment and disclose incomplete overlap or gaps. Multi-instrument comparison is an incremental addition to the existing price chart and must leave the ordinary single-instrument workflow usable.
-2. Plot each symbol with a distinct series, accessible legend, clearly labeled percentage axis, date-aware details, and readily scannable period returns. Handle rapid changes and partial unavailability independently. Preserve source/time labels and avoid presenting real and sample returns as equivalent evidence. Use the existing server cache and validation before adding request fan-out or new dependencies.
-3. Refine the rest of the dashboard around data scanning, including coherent table labels and ordering, obvious filter state, accessible pointer and keyboard interactions, and a clean narrow-screen layout. Carry the same panel and typography decisions through awards, launches, briefings, and calculators. Tie polish to the four modules and their real workflows.
-4. Run lint, typecheck, and a production build. In a browser, check the ticker and range controls, line normalization and tooltip values, mobile overflow and keyboard flow, and an empty or unavailable series. Recheck filters, source labels, article links, and calculator inputs across the other routes. Verify invalid history parameters and one provider degradation case after changing shared data or presentation logic.
+For frontend verification, run lint, typecheck, and the production build. Check the ticker and range controls, common-session normalization and tooltip values, narrow-screen overflow and keyboard flow, and an unavailable history series. Recheck filters, source labels, article links, and calculator inputs across the other routes. Verify invalid history parameters and one provider degradation case when changing shared data or presentation logic.
 
-### Phase 4 — Verified operations and hosted release
+### Phase 4 — Verified operations and hosted release (next)
 
 The local publishing path and initial note are working. Check the result of the first unattended run by opening the generated daily Markdown and the feed/detail view. Verify that the issue used the latest completed session, cited sources, and respected the Eastern date. Confirm that a second attempt for the same date leaves one valid issue. Keep the weekday cadence and usage pacing in effect.
 

@@ -7,6 +7,8 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { FeedStatus } from "@/components/portal/feed-status";
 import { HISTORY_RANGES, WATCHLIST, type DataEnvelope, type EquityGroup, type EquityQuote, type HistoryRange, type PriceHistory, type WatchlistSymbol } from "@/lib/domain";
 import { calendarDate, marketTime, money, multiple, percent } from "@/lib/format";
+import { requestHistory } from "./history-data";
+import { PriceComparison } from "./price-comparison";
 
 const groups = ["All equities", "Defense primes", "Commercial space"] as const;
 const sorts = ["Watchlist order", "Market cap", "Day change"] as const;
@@ -60,6 +62,8 @@ export function EquityDashboard({ quotes, initialHistory }: {
   const [refreshing, startRefresh] = useTransition();
   const [symbol, setSymbol] = useState<WatchlistSymbol>(initialHistory.data.symbol);
   const [range, setRange] = useState<HistoryRange>(initialHistory.data.range);
+  const [comparing, setComparing] = useState(false);
+  const [comparisonSymbols, setComparisonSymbols] = useState<WatchlistSymbol[] | null>(null);
   const [group, setGroup] = useState<EquityGroup | "All equities">("All equities");
   const [sort, setSort] = useState<Sort>(sorts[0]);
   const [revision, setRevision] = useState(0);
@@ -79,14 +83,12 @@ export function EquityDashboard({ quotes, initialHistory }: {
   }, [router]);
 
   useEffect(() => {
-    if (usesInitial) return;
+    if (comparing || usesInitial) return;
     const controller = new AbortController();
 
     async function load() {
       try {
-        const response = await fetch(`/api/history?symbol=${symbol}&range=${range}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Chart request failed");
-        const feed: DataEnvelope<PriceHistory> = await response.json();
+        const feed = await requestHistory(symbol, range, controller.signal);
         if (!controller.signal.aborted) setResolved({ key, feed });
       } catch {
         if (!controller.signal.aborted) setResolved({ key, feed: null });
@@ -95,7 +97,12 @@ export function EquityDashboard({ quotes, initialHistory }: {
 
     void load();
     return () => controller.abort();
-  }, [key, range, revision, symbol, usesInitial]);
+  }, [comparing, key, range, revision, symbol, usesInitial]);
+
+  function showPriceHistory(next: WatchlistSymbol) {
+    setSymbol(next);
+    setComparing(false);
+  }
 
   const selected = quotes.data.find((quote) => quote.symbol === symbol);
   const firstClose = history?.data.points[0]?.close;
@@ -141,15 +148,22 @@ export function EquityDashboard({ quotes, initialHistory }: {
         <section className="panel" aria-labelledby="price-history-title">
           <div className="panel-heading">
             <div>
-              <h2 id="price-history-title">{selected?.name ?? symbol} price history</h2>
-              <p>{symbol} · Daily close · {history?.data.currency ?? selected?.currency ?? "USD"}</p>
+              <h2 id="price-history-title">{comparing ? "Ticker comparison" : `${selected?.name ?? symbol} price history`}</h2>
+              <p>{comparing ? "Daily close returns (%)" : `${symbol} · Daily close · ${history?.data.currency ?? selected?.currency ?? "USD"}`}</p>
+            </div>
+            <div className="segment" role="group" aria-label="Chart mode">
+              <button type="button" aria-pressed={!comparing} onClick={() => setComparing(false)}>Single ticker</button>
+              <button type="button" aria-pressed={comparing} onClick={() => {
+                setComparisonSymbols((previous) => previous ?? [symbol]);
+                setComparing(true);
+              }}>Compare tickers</button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="select-control">
+              {!comparing && <label className="select-control">
                 <span className="sr-only">Chart symbol</span>
                 <select value={symbol} onChange={(event) => {
                   const nextSymbol = WATCHLIST.find((item) => item.symbol === event.target.value)?.symbol;
-                  if (nextSymbol) setSymbol(nextSymbol);
+                  if (nextSymbol) showPriceHistory(nextSymbol);
                 }}>
                   {groups.slice(1).map((segment) => (
                     <optgroup key={segment} label={segment}>
@@ -160,32 +174,39 @@ export function EquityDashboard({ quotes, initialHistory }: {
                   ))}
                 </select>
                 <ChevronDown size={15} aria-hidden="true" />
-              </label>
+              </label>}
               <div className="segment" role="group" aria-label="Chart range">
                 {HISTORY_RANGES.map((item) => <button key={item} type="button" aria-pressed={range === item} onClick={() => setRange(item)}>{item}</button>)}
               </div>
             </div>
           </div>
-          {history && lastClose !== undefined && (
-            <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-4 text-sm tabular-nums">
-              <div className="flex items-baseline gap-2">
-                <dt className="text-muted">Latest close</dt>
-                <dd className="text-xl font-semibold">{money(lastClose, history.data.currency)}</dd>
+          {comparing ? (
+            <PriceComparison symbols={comparisonSymbols ?? [symbol]} range={range} revision={revision}
+              initialHistory={initialHistory} onChange={setComparisonSymbols} />
+          ) : (
+            <>
+              {history && lastClose !== undefined && (
+                <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-4 text-sm tabular-nums">
+                  <div className="flex items-baseline gap-2">
+                    <dt className="text-muted">Latest close</dt>
+                    <dd className="text-xl font-semibold">{money(lastClose, history.data.currency)}</dd>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <dt className="text-muted">{range} change</dt>
+                    <dd className={`font-semibold ${direction(periodChange)}`}>{percent(periodChange)}</dd>
+                  </div>
+                </dl>
+              )}
+              <div className="min-h-[260px]" aria-busy={history === undefined}>
+                {history?.data.points.length ? <PriceChart history={history.data} company={selected?.name ?? symbol} /> : (
+                  <p role="status" className="grid h-[260px] place-items-center px-5 text-center text-muted">
+                    {history === undefined ? "Loading price history…" : "Price history is unavailable for this selection."}
+                  </p>
+                )}
               </div>
-              <div className="flex items-baseline gap-2">
-                <dt className="text-muted">{range} change</dt>
-                <dd className={`font-semibold ${direction(periodChange)}`}>{percent(periodChange)}</dd>
-              </div>
-            </dl>
+              {history && <div className="border-t border-border px-4 py-3"><FeedStatus feed={history} dateOnly /></div>}
+            </>
           )}
-          <div className="min-h-[260px]" aria-busy={history === undefined}>
-            {history?.data.points.length ? <PriceChart history={history.data} company={selected?.name ?? symbol} /> : (
-              <p role="status" className="grid h-[260px] place-items-center px-5 text-center text-muted">
-                {history === undefined ? "Loading price history…" : "Price history is unavailable for this selection."}
-              </p>
-            )}
-          </div>
-          {history && <div className="border-t border-border px-4 py-3"><FeedStatus feed={history} dateOnly /></div>}
         </section>
         <section className="panel" aria-labelledby="movers-title">
           <div className="panel-heading"><div><h2 id="movers-title">Session moves</h2><p>Largest percentage moves</p></div></div>
@@ -193,7 +214,7 @@ export function EquityDashboard({ quotes, initialHistory }: {
           <ul>
             {[...movers].sort((left, right) => Math.abs(right.changePercent ?? 0) - Math.abs(left.changePercent ?? 0)).slice(0, 5).map((quote) => (
               <li key={quote.symbol} className="border-t border-border">
-                <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-sm hover:bg-surface-raised" onClick={() => setSymbol(quote.symbol)} aria-pressed={symbol === quote.symbol}>
+                <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-sm hover:bg-surface-raised aria-pressed:bg-surface-raised" onClick={() => showPriceHistory(quote.symbol)} aria-pressed={!comparing && symbol === quote.symbol} aria-label={`Show ${quote.symbol} price history, ${percent(quote.changePercent)} session move`}>
                   <span className="font-semibold">{quote.symbol}</span>
                   <span className={`tabular-nums ${direction(quote.changePercent)}`}>{percent(quote.changePercent)}</span>
                 </button>
@@ -204,7 +225,10 @@ export function EquityDashboard({ quotes, initialHistory }: {
       </div>
       <section className="panel" aria-labelledby="watchlist-title">
         <div className="panel-heading">
-          <h2 id="watchlist-title">Aerospace watchlist</h2>
+          <div>
+            <h2 id="watchlist-title">Aerospace watchlist</h2>
+            <p aria-live="polite">{rows.length} {rows.length === 1 ? "symbol" : "symbols"}</p>
+          </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="segment" role="group" aria-label="Watchlist segment">
               {groups.map((item) => <button key={item} type="button" aria-pressed={group === item} onClick={() => setGroup(item)}>{item}</button>)}
@@ -221,14 +245,15 @@ export function EquityDashboard({ quotes, initialHistory }: {
         <div className="table-scroll" tabIndex={0} role="region" aria-label="Aerospace watchlist table">
           <table className="data-table">
             <thead><tr>
-              <th scope="col">Symbol</th><th scope="col">Company</th><th scope="col" className="numeric">Price</th>
-              <th scope="col" className="numeric">Day change</th><th scope="col" className="numeric">Market cap</th>
-              <th scope="col" className="numeric">P/E (TTM)</th><th scope="col" className="numeric">EV/EBITDA</th><th scope="col">Quote time</th>
+              <th scope="col">Symbol</th><th scope="col">Company</th><th scope="col" className="numeric">Session price</th>
+              <th scope="col" className="numeric" aria-sort={sort === "Day change" ? "descending" : undefined}>Day change</th>
+              <th scope="col" className="numeric" aria-sort={sort === "Market cap" ? "descending" : undefined}>Market cap</th>
+              <th scope="col" className="numeric">P/E (TTM)</th><th scope="col" className="numeric">EV/EBITDA</th><th scope="col">Quote time (ET)</th>
             </tr></thead>
             <tbody>
               {rows.map((quote) => (
-                <tr key={quote.symbol} data-selected={quote.symbol === symbol}>
-                  <td><button type="button" className="table-symbol" aria-pressed={quote.symbol === symbol} aria-label={`Show ${quote.symbol} price history`} onClick={() => setSymbol(quote.symbol)}>{quote.symbol}</button></td>
+                <tr key={quote.symbol} data-selected={!comparing && quote.symbol === symbol}>
+                  <td><button type="button" className="table-symbol" aria-pressed={!comparing && quote.symbol === symbol} aria-label={`Show ${quote.symbol} price history`} onClick={() => showPriceHistory(quote.symbol)}>{quote.symbol}</button></td>
                   <td className="whitespace-nowrap text-muted">{quote.name}</td>
                   <td className="numeric">{money(quote.price, quote.currency)}</td>
                   <td className={`numeric ${direction(quote.changePercent)}`}>{percent(quote.changePercent)}</td>
@@ -238,6 +263,7 @@ export function EquityDashboard({ quotes, initialHistory }: {
                   <td className="whitespace-nowrap text-muted">{marketTime(quote.asOf)}</td>
                 </tr>
               ))}
+              {rows.length === 0 && <tr><td colSpan={8} className="text-muted">No quotes are available for this segment.</td></tr>}
             </tbody>
           </table>
         </div>

@@ -26,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span>Aerospace <i /> Defense <i /> Space</span>
               <span className="masthead-region">U.S. market workspace</span>
             </div>
-            <main className="portal-main" id="main-content">{children}</main>
+            <main className="portal-main" id="main-content" tabIndex={-1}>{children}</main>
           </div>
         </div>
       </body>

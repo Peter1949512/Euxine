@@ -57,7 +57,7 @@ interface NumberFieldProps {
 function NumberField({ id, label, value, onChange, error, min, max, whole }: NumberFieldProps) {
   const errorId = `${id}-error`;
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid min-w-0 content-start gap-1.5">
       <label className="text-sm font-medium text-foreground" htmlFor={id}>{label}</label>
       <input
         id={id}
@@ -102,9 +102,13 @@ function ProgramValuationCalculator() {
           <h2 id="valuation-heading">Program valuation</h2>
           <p>Discount projected free cash flow over a finite program life.</p>
         </div>
+        <div className="segment">
+          <button type="button" onClick={() => setInputs(programDefaults)}>Use valuation example</button>
+        </div>
       </div>
       <div className="border-t border-border px-4 py-4 sm:px-5">
-        <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" aria-label="Program valuation assumptions">
+        <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <legend className="sr-only">Program valuation assumptions</legend>
           {programFields.map(({ key, ...field }) => (
             <NumberField
               {...field}
@@ -125,11 +129,11 @@ function ProgramValuationCalculator() {
         <div role="status" aria-atomic="true">
           <p className="text-sm font-medium text-muted">Net present value</p>
           {result.ok ? (
-            <p className={`mt-1 break-words text-3xl font-semibold tracking-tight tabular-nums ${result.value.netPresentValue < 0 ? "text-negative" : "text-accent"}`}>
+            <p className={`mt-1 wrap-anywhere text-3xl font-semibold tracking-tight tabular-nums ${result.value.netPresentValue < 0 ? "text-negative" : "text-accent"}`}>
               {moneyInMillions(result.value.netPresentValue)}
             </p>
           ) : (
-            <p className="mt-1 text-sm text-negative">{result.field ? "Check the highlighted input." : result.error}</p>
+            <p className="mt-1 text-sm text-negative">{result.error}</p>
           )}
         </div>
         {result.ok && (
@@ -138,8 +142,8 @@ function ProgramValuationCalculator() {
               Present value of operating cash flows <span className="font-medium text-foreground">{moneyInMillions(result.value.operatingPresentValue)}</span>
             </p>
             <details className="mt-4 border-t border-border pt-3">
-              <summary className="cursor-pointer text-sm font-medium text-accent">Annual cash flow schedule</summary>
-              <div className="table-scroll mt-3">
+              <summary className="cursor-pointer py-1 text-sm font-medium text-accent underline-offset-3 hover:underline">Annual cash flow schedule</summary>
+              <div className="table-scroll mt-3 max-h-80" data-sticky-header tabIndex={0} role="region" aria-label="Annual cash flow table">
                 <table className="data-table">
                   <caption className="sr-only">Projected cash flow and present value in millions of US dollars</caption>
                   <thead>
@@ -178,9 +182,13 @@ function BacklogCalculator() {
           <h2 id="backlog-heading">Backlog coverage</h2>
           <p>Compare reported backlog with the trailing 12 months of revenue.</p>
         </div>
+        <div className="segment">
+          <button type="button" onClick={() => setInputs(backlogDefaults)}>Use backlog example</button>
+        </div>
       </div>
       <div className="border-t border-border px-4 py-4 sm:px-5">
-        <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" aria-label="Backlog coverage inputs">
+        <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <legend className="sr-only">Backlog coverage inputs</legend>
           <NumberField
             id="reported-backlog"
             label="Reported backlog (USD M)"
@@ -207,16 +215,16 @@ function BacklogCalculator() {
         <div role="status" aria-atomic="true">
           <p className="text-sm font-medium text-muted">Backlog / trailing annual revenue</p>
           {result.ok ? (
-            <>
-              <p className="mt-1 break-words text-3xl font-semibold tracking-tight text-accent tabular-nums">{format(result.value)}×</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Use contract delivery schedules to estimate when backlog will convert to revenue.
-              </p>
-            </>
+            <p className="mt-1 wrap-anywhere text-3xl font-semibold tracking-tight text-accent tabular-nums">{format(result.value)}×</p>
           ) : (
-            <p className="mt-1 text-sm text-negative">{result.field ? "Check the highlighted input." : result.error}</p>
+            <p className="mt-1 text-sm text-negative">{result.error}</p>
           )}
         </div>
+        {result.ok && (
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Use contract delivery schedules to estimate when backlog will convert to revenue.
+          </p>
+        )}
       </div>
     </section>
   );
