@@ -348,10 +348,13 @@
   .directory li[data-section="careers"] { grid-column: 1 / -1; }
 }
 
-@container flightline-home (max-width: 390px) {
+@container flightline-home (max-width: 520px) {
+  .map { min-height: 22rem; }
   .planet { --diameter: 2.85rem; }
-  .planet[data-section="careers"] { --diameter: 6.1rem; }
-  .planet[data-section="intelligence"] { --planet-x: 77%; }
+  .planet[data-section="careers"] { --diameter: 6.1rem; --planet-y: 47.5%; }
+  .planet[data-section="intelligence"] { --planet-x: 79%; --planet-y: 10%; }
+  .planet[data-section="briefing"] { --planet-x: 17%; --planet-y: 80%; }
+  .planet[data-section="quant"] { --planet-x: 83%; }
   .planetName { max-width: 7rem; padding-inline: .32rem; }
 }
 
