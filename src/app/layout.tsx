@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Orbit } from "lucide-react";
+import { Analytics } from "@vercel/analytics/next";
 import { Navigation } from "@/components/portal/navigation";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
           </footer>
         </div>
+        <Analytics />
       </body>
     </html>
   );
